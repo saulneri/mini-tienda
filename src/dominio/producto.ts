@@ -28,7 +28,7 @@ const PREFIJOS = /^(ssd|disco duro para nas)\s+(externo\s+)?/i;
 /** Algunos títulos repiten la marca: «WD WD Black», «Biwin Biwin NV3500». */
 const MARCA_REPETIDA = /^(\S+)\s+\1(?=\s)/i;
 /** Marcas que el catálogo abrevia y la gente busca completas. */
-const OTROS_NOMBRES: Record<string, string> = { WD: 'Western Digital' };
+export const OTROS_NOMBRES: Record<string, string> = { WD: 'Western Digital' };
 const MARCAS_DE_DOS_PALABRAS = ['Team Group', 'Raspberry Pi', 'Western Digital'];
 /** La API mezcla «500GB» con «500 GB»; se muestra siempre con espacio. */
 const PEGADAS = /(\d)(TB|GB|MB)/g;

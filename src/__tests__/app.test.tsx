@@ -33,6 +33,16 @@ describe('catálogo', () => {
     expect(await screen.findByText('Todavía no hay productos')).toBeTruthy();
   });
 
+  it('sugiere la marca bien escrita y la busca con un toque', async () => {
+    instalarApi([crearItem(1, { title: 'SSD Kingston A400, 1TB' }), crearItem(2)]);
+    await abrir('/');
+    await screen.findByText('2 productos');
+    await fireEvent.changeText(screen.getByLabelText('Buscar productos'), 'kingstn');
+    await fireEvent.press(await screen.findByLabelText('Buscar «Kingston»'));
+    expect(await screen.findByText('1 producto')).toBeTruthy();
+    expect(screen.getByText('Kingston A400')).toBeTruthy();
+  });
+
   it('[PAG-04] si falla una página conserva el resto y reintenta solo la faltante', async () => {
     const rotas = new Set([2]);
     const api = instalarApi(Array.from({ length: 120 }, (_, i) => crearItem(i + 1)), rotas);

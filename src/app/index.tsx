@@ -11,6 +11,7 @@ import { EsqueletoLista } from '@/componentes/EsqueletoLista';
 import { ALTO_FILA, FilaProducto } from '@/componentes/FilaProducto';
 import { HojaFiltros } from '@/componentes/HojaFiltros';
 import { Mensaje } from '@/componentes/Mensaje';
+import { SinResultados } from '@/componentes/SinResultados';
 import { Texto } from '@/componentes/Texto';
 import { TituloPagina } from '@/componentes/TituloPagina';
 import { alternarOpcion, contarFiltros, explorar, FACETAS, FILTROS_VACIOS, ORDENES, RANGOS_CAPACIDAD, type Orden } from '@/dominio/exploracion';
@@ -57,11 +58,7 @@ export default function PantallaCatalogo() {
     }
     if (visibles.length === 0) {
       if (cargandoResto) return <EsqueletoLista />;
-      return (
-        <Mensaje icono="buscar" titulo="Sin resultados" detalle="Ningún producto coincide con tu búsqueda y filtros.">
-          <Boton titulo="Quitar búsqueda y filtros" onPress={() => setFiltros(FILTROS_VACIOS)} />
-        </Mensaje>
-      );
+      return <SinResultados productos={productos} filtros={filtros} onFiltros={setFiltros} />;
     }
     return (
       <FlatList
