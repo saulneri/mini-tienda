@@ -12,7 +12,7 @@ import { Mensaje } from '@/componentes/Mensaje';
 import { ResumenTecnico } from '@/componentes/ResumenTecnico';
 import { Texto } from '@/componentes/Texto';
 import { TituloPagina } from '@/componentes/TituloPagina';
-import type { Linea } from '@/dominio/carrito';
+import { avisoDeTope, type Linea } from '@/dominio/carrito';
 import { formatearPrecio, pluralizar } from '@/dominio/formato';
 import { useCarrito } from '@/estado/CarritoContexto';
 import { useIrA } from '@/navegacion';
@@ -59,6 +59,7 @@ export default function PantallaCarrito() {
 function FilaCarrito({ linea: { producto, cantidad } }: { linea: Linea }) {
   const { quitar } = useCarrito();
   const agotado = producto.existencias <= 0;
+  const aviso = avisoDeTope(cantidad, producto.existencias);
   return (
     <View style={estilos.fila}>
       <View style={estilos.superior}>
@@ -69,11 +70,8 @@ function FilaCarrito({ linea: { producto, cantidad } }: { linea: Linea }) {
               <Texto variante="fuerte" numberOfLines={2}>{producto.nombre}</Texto>
               <ResumenTecnico producto={producto} />
               <Texto variante="detalle">{formatearPrecio(producto.precio)} c/u</Texto>
-              {cantidad >= producto.existencias && !agotado ? (
-                <Texto variante="detalle" style={estilos.tope}>Máximo disponible: {producto.existencias}</Texto>
-              ) : (
-                <Existencias cantidad={producto.existencias} />
-              )}
+              {agotado && <Existencias cantidad={0} />}
+              {aviso && <Texto variante="detalle" style={estilos.tope}>{aviso}</Texto>}
             </View>
           </Pressable>
         </Link>

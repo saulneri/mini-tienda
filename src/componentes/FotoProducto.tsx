@@ -37,5 +37,5 @@ const estilos = StyleSheet.create({
     borderRadius: radio.s,
     overflow: 'hidden',
   },
-  atenuada: { opacity: 0.4 },
+  atenuada: { opacity: 0.75 },
 });

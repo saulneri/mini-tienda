@@ -28,5 +28,5 @@ export function BotonIcono({ icono, etiqueta, onPress, deshabilitado = false, ti
 const estilos = StyleSheet.create({
   base: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radio.m },
   presionado: { backgroundColor: color.acentoSuave },
-  apagado: { opacity: 0.3 },
+  apagado: { opacity: 0.5 },
 });

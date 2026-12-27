@@ -1,4 +1,4 @@
-import { calcularSubtotal, cantidadDe, contarPiezas, fijarCantidad, leerCarrito, quitar, reconciliar, restaurar, type Carrito } from '../carrito';
+import { avisoDeTope, calcularSubtotal, cantidadDe, contarPiezas, fijarCantidad, leerCarrito, quitar, reconciliar, restaurar, type Carrito } from '../carrito';
 import type { Producto } from '../producto';
 import { crearProducto } from './datosDePrueba';
 
@@ -29,6 +29,17 @@ describe('cantidades', () => {
 
 it.each([[-1, 0], [0, 0], [1.5, 1], [4, 3], [999_999, 3], [NaN, 0]])('[INV-04] pedir %p piezas de 3 deja %p', (pedidas, quedan) => {
   expect(cantidadDe(fijarCantidad([], a, pedidas), 'a')).toBe(quedan);
+});
+
+it.each([
+  [0, 3, null],
+  [1, 9, null],
+  [2, 3, 'Puedes agregar 1 más'],
+  [3, 3, 'Ya tienes las 3 piezas disponibles'],
+  [1, 1, 'Ya tienes la única pieza disponible'],
+  [0, 0, null],
+])('con %p en el carrito de %p existencias avisa: %p', (cantidad, existencias, aviso) => {
+  expect(avisoDeTope(cantidad, existencias)).toBe(aviso);
 });
 
 describe('reconciliar', () => {

@@ -35,6 +35,17 @@ export const contarPiezas = (carrito: Carrito) =>
 export const calcularSubtotal = (carrito: Carrito) =>
   carrito.reduce((suma, linea) => suma + linea.cantidad * linea.producto.precio, 0);
 
+const POCAS_RESTANTES = 5;
+
+/** Avisa cuánto falta para el tope solo cuando está cerca; lejos de él sería ruido. */
+export function avisoDeTope(cantidad: number, existencias: number): string | null {
+  if (cantidad <= 0 || existencias <= 0) return null;
+  const restantes = existencias - cantidad;
+  if (restantes > POCAS_RESTANTES) return null;
+  if (restantes > 0) return `Puedes agregar ${restantes} más`;
+  return existencias === 1 ? 'Ya tienes la única pieza disponible' : `Ya tienes las ${existencias} piezas disponibles`;
+}
+
 /** Fija la cantidad de un producto sin rebasar existencias. Cero o menos lo quita. */
 export function fijarCantidad(carrito: Carrito, producto: ProductoEnCarrito, cantidad: number): Carrito {
   const permitida = acotar(cantidad, producto.existencias);

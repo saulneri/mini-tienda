@@ -15,11 +15,12 @@ export const FILTROS_VACIOS: Filtros = {
   seleccion: { capacidad: [], marca: [], interfaz: [], formato: [] },
 };
 
+/** Primero lo que decide si el SSD le queda al equipo; la marca, al final. */
 export const FACETAS: readonly { id: Faceta; titulo: string }[] = [
   { id: 'capacidad', titulo: 'Capacidad' },
-  { id: 'marca', titulo: 'Marca' },
-  { id: 'interfaz', titulo: 'Interfaz' },
   { id: 'formato', titulo: 'Formato' },
+  { id: 'interfaz', titulo: 'Interfaz' },
+  { id: 'marca', titulo: 'Marca' },
 ];
 
 export const ORDENES: readonly { id: Orden; titulo: string }[] = [

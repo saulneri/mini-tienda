@@ -19,8 +19,8 @@ import { ResumenTecnico } from '@/componentes/ResumenTecnico';
 import { Texto } from '@/componentes/Texto';
 import { TituloPagina } from '@/componentes/TituloPagina';
 import { useIgnorarDobleToque } from '@/componentes/useIgnorarDobleToque';
-import { cantidadDe } from '@/dominio/carrito';
-import { formatearEntero, formatearPrecio } from '@/dominio/formato';
+import { avisoDeTope, cantidadDe } from '@/dominio/carrito';
+import { formatearPrecio } from '@/dominio/formato';
 import { estaAgotado, precioPorTB, type Producto } from '@/dominio/producto';
 import { useCarrito } from '@/estado/CarritoContexto';
 import { useCatalogo } from '@/estado/CatalogoContexto';
@@ -146,6 +146,7 @@ function BarraCompra({ producto }: { producto: Producto }) {
   const { bottom } = useSafeAreaInsets();
   const { lineas } = useCarrito();
   const cantidad = cantidadDe(lineas, producto.id);
+  const aviso = avisoDeTope(cantidad, producto.existencias);
 
   if (estaAgotado(producto)) {
     return <AvisoBarra texto="Agotado por ahora. No se puede agregar al carrito." accion="Ver otros" onAccion={irA.catalogo} />;
@@ -153,13 +154,7 @@ function BarraCompra({ producto }: { producto: Producto }) {
   return (
     <View style={[estilos.barra, { paddingBottom: espacio.m + bottom }]}>
       <View style={estilos.barraColumna}>
-        {cantidad >= producto.existencias && (
-          <Texto variante="detalle" role="status">
-            {producto.existencias === 1
-              ? 'Ya tienes la única pieza disponible.'
-              : `Ya tienes las ${formatearEntero(producto.existencias)} piezas disponibles.`}
-          </Texto>
-        )}
+        {aviso && <Texto variante="detalle" role="status">{aviso}</Texto>}
         <View style={estilos.barraFila}>
           <ControlCantidad producto={producto} titulo="Agregar al carrito" expandir />
           {cantidad > 0 && <BotonVerCarrito />}

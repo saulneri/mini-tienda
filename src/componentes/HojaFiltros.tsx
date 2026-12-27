@@ -7,6 +7,7 @@ import { ANCHO_MAXIMO, color, espacio, radio } from '@/tema';
 import { Boton } from './Boton';
 import { BotonIcono } from './BotonIcono';
 import { Chip } from './Chip';
+import { useMovimientoReducido } from './movimiento';
 import { Texto } from './Texto';
 
 type Props = {
@@ -21,8 +22,9 @@ type Props = {
 };
 
 export function HojaFiltros({ visible, onCerrar, ...contenido }: Props) {
+  const movimientoReducido = useMovimientoReducido();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onCerrar}>
+    <Modal visible={visible} transparent animationType={movimientoReducido ? 'none' : 'slide'} onRequestClose={onCerrar}>
       <View style={estilos.fondo}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onCerrar} aria-hidden tabIndex={-1} />
         <Contenido {...contenido} onCerrar={onCerrar} />
