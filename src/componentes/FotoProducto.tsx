@@ -6,7 +6,7 @@ import { Icono } from './Icono';
 
 type Props = { uri: string | null; tamano: number; atenuada?: boolean; prioridad?: 'normal' | 'high' };
 
-/** Foto contenida sobre blanco: las del catálogo miden ~150 px y a todo el ancho se ven borrosas. */
+/** Foto contenida sobre blanco: las del catálogo miden de 150 a 270 px y a todo el ancho se ven borrosas. */
 export function FotoProducto({ uri, tamano, atenuada = false, prioridad = 'normal' }: Props) {
   const [fallida, setFallida] = useState<string | null>(null);
   const lado = { width: tamano, height: tamano };

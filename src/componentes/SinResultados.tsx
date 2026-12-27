@@ -7,6 +7,7 @@ import { Mensaje } from './Mensaje';
 
 type Props = { productos: readonly Producto[]; filtros: Filtros; onFiltros: (filtros: Filtros) => void };
 
+/** Ninguna búsqueda termina sin salida: ofrece corregir la marca o empezar de nuevo. */
 export function SinResultados({ productos, filtros, onFiltros }: Props) {
   // Solo se sugiere lo que, con los filtros puestos, sí encuentra algo.
   const sugerencia = useMemo(() => {

@@ -28,6 +28,7 @@ import { useCatalogo } from '@/estado/CatalogoContexto';
 import { useIrA } from '@/navegacion';
 import { ANCHO_MAXIMO, color, espacio } from '@/tema';
 
+/** Se abre desde el catálogo o directo por un link, cuando el catálogo aún no ha cargado. */
 export default function PantallaProducto() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { fase, porId, total, faltantes, cargandoResto, reintentar } = useCatalogo();

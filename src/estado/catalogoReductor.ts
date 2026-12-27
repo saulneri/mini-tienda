@@ -32,6 +32,7 @@ function unir(actuales: readonly Producto[], nuevos: readonly Producto[]): Produ
   return [...new Map([...actuales, ...nuevos].map((producto) => [producto.id, producto])).values()];
 }
 
+/** Transiciones del catálogo: cargando → listo o error, y listo → listo al recibir lo que falta. */
 export function reducirCatalogo(estado: EstadoCatalogo, accion: AccionCatalogo): EstadoCatalogo {
   switch (accion.tipo) {
     case 'inicio':
@@ -59,5 +60,6 @@ export function reducirCatalogo(estado: EstadoCatalogo, accion: AccionCatalogo):
   }
 }
 
+/** Solo con todas las páginas se puede afirmar que algo no existe o que es lo mejor. */
 export const estaCompleto = (estado: EstadoCatalogo) =>
   estado.fase === 'listo' && estado.faltantes.length === 0;

@@ -21,6 +21,7 @@ type Props = {
   onCerrar: () => void;
 };
 
+/** Los cambios se aplican al momento y el botón dice cuántos productos quedan. */
 export function HojaFiltros({ visible, onCerrar, ...contenido }: Props) {
   const movimientoReducido = useMovimientoReducido();
   return (

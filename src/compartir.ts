@@ -3,6 +3,7 @@ import { Platform, Share } from 'react-native';
 
 const URL_PRODUCCION = 'https://mini-tienda-saul.pages.dev';
 
+/** En web usa el dominio actual, para que el link también sirva en pruebas locales. */
 export const urlDeProducto = (id: string) => {
   const origen = Platform.OS === 'web' ? window.location.origin : URL_PRODUCCION;
   return `${origen}/producto/${encodeURIComponent(id)}`;

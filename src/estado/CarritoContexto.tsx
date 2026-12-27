@@ -9,19 +9,26 @@ import { estaCompleto } from './catalogoReductor';
 type CarritoCompartido = EstadoCarrito & {
   piezas: number;
   subtotal: number;
+  /** Deja el producto en esa cantidad, sin rebasar existencias; cero lo quita. */
   fijar: (producto: ProductoEnCarrito, cantidad: number) => void;
   quitar: (id: string) => void;
+  /** Devuelve a su lugar lo último que se quitó. */
   deshacer: () => void;
   descartarAvisos: () => void;
 };
 
 const Contexto = createContext<CarritoCompartido | null>(null);
 
+/**
+ * Dueño del carrito. Conecta `reducirCarrito` con el mundo exterior: recupera lo guardado, guarda cada
+ * cambio y lo contrasta con el catálogo vigente. Las reglas de negocio están en `dominio/carrito`.
+ */
 export function CarritoProveedor({ children }: { children: ReactNode }) {
   const [estado, despachar] = useReducer(reducirCarrito, CARRITO_INICIAL);
   const { lineas, recuperado } = estado;
   const catalogo = useCatalogo();
   const { porId } = catalogo;
+  // Un catálogo vacío es más probablemente una falla que 247 productos retirados a la vez.
   const completo = estaCompleto(catalogo) && catalogo.total > 0;
 
   useEffect(() => {
@@ -36,16 +43,17 @@ export function CarritoProveedor({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Antes de recuperar no se guarda: el carrito vacío inicial borraría el que está en el dispositivo.
   useEffect(() => {
     if (recuperado) void guardarCarrito(lineas);
   }, [lineas, recuperado]);
 
+  // No depende de `lineas`: con dos pestañas y catálogos distintos se reescribirían sin fin.
   useEffect(() => {
     if (recuperado && porId.size > 0) despachar({ tipo: 'reconciliar', catalogo: porId, completo });
   }, [completo, porId, recuperado]);
 
   const ultimaQuita = useRef(0);
-
   const valor = useMemo<CarritoCompartido>(() => {
     // Al quitar algo, «Deshacer» o «Agregar» aparecen bajo el dedo: el segundo toque de un doble
     // toque anularía lo que la persona acaba de hacer.

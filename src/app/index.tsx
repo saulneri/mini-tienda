@@ -23,6 +23,7 @@ import { color, espacio } from '@/tema';
 const clave = (producto: Producto) => producto.id;
 const medirFila = (_: unknown, index: number) => ({ length: ALTO_FILA, offset: ALTO_FILA * index, index });
 
+/** Pantalla principal. Los filtros viven aquí porque solo ella los usa y sigue montada al navegar. */
 export default function PantallaCatalogo() {
   const { fase, productos, total, faltantes, cargandoResto, distinciones, reintentar } = useCatalogo();
   const { bottom } = useSafeAreaInsets();
@@ -37,11 +38,13 @@ export default function PantallaCatalogo() {
   const activos = contarFiltros(filtros);
   const tituloOrden = ORDENES.find(({ id }) => id === orden)?.titulo;
 
+  // Estable entre renderizados: si cambiara, la lista volvería a pintar sus filas.
   const pintarFila = useCallback(
     ({ item }: { item: Producto }) => <FilaProducto producto={item} distincion={distinciones.get(item.id)} />,
     [distinciones],
   );
 
+  // Con otros resultados, conservar la posición dejaría a la persona a mitad de una lista distinta.
   useEffect(() => {
     lista.current?.scrollToOffset({ offset: 0, animated: false });
   }, [filtrosDiferidos, orden]);
@@ -57,6 +60,7 @@ export default function PantallaCatalogo() {
       );
     }
     if (visibles.length === 0) {
+      // Aún puede aparecer en las páginas que faltan: no se dice «sin resultados» antes de tiempo.
       if (cargandoResto) return <EsqueletoLista />;
       return <SinResultados productos={productos} filtros={filtros} onFiltros={setFiltros} />;
     }
@@ -67,6 +71,8 @@ export default function PantallaCatalogo() {
         keyExtractor={clave}
         renderItem={pintarFila}
         getItemLayout={medirFila}
+        // Ocho filas llenan un teléfono alto; `windowSize` monta tres pantallas más por lado para que no
+        // haya huecos al deslizar rápido.
         initialNumToRender={8}
         windowSize={7}
         keyboardShouldPersistTaps="handled"

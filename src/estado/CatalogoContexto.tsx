@@ -15,21 +15,29 @@ type Catalogo = EstadoCatalogo & {
 
 const Contexto = createContext<Catalogo | null>(null);
 
+/** Lee `?simulate=` solo al abrir: la URL cambia al navegar y no debe provocar otra carga. */
 function useSimulacionInicial(): Simulacion | undefined {
   const { simulate } = useGlobalSearchParams<{ simulate?: string }>();
   const [inicial] = useState(() => SIMULACIONES.find((opcion) => opcion === simulate));
   return inicial;
 }
 
+/**
+ * Dueño del catálogo para toda la app. Lo trae completo: la primera página se muestra en cuanto llega
+ * y el resto se pide en paralelo. Las transiciones de estado viven en `reducirCatalogo`; aquí solo
+ * están las peticiones.
+ */
 export function CatalogoProveedor({ children }: { children: ReactNode }) {
   const [estado, despachar] = useReducer(reducirCatalogo, ESTADO_INICIAL);
   const simulacion = useSimulacionInicial();
   const peticion = useRef<AbortController | null>(null);
 
+  // `allSettled` y no `all`: si una página falla, las demás se conservan y solo se reintenta esa.
   const cargarPaginas = useCallback(async (paginas: readonly number[], senal: AbortSignal, simulada?: Simulacion) => {
     const resultados = await Promise.allSettled(
       paginas.map((pagina) => obtenerPagina(pagina, { senal, simulacion: simulada })),
     );
+    // Otra carga la reemplazó: escribir esta respuesta pisaría datos más nuevos.
     if (senal.aborted) return;
     const recibidas = resultados.flatMap((r) => (r.status === 'fulfilled' ? r.value.productos : []));
     const faltantes = paginas.filter((_, i) => resultados[i].status === 'rejected');
@@ -54,6 +62,7 @@ export function CatalogoProveedor({ children }: { children: ReactNode }) {
     [cargarPaginas],
   );
 
+  // Solo hay una carga vigente; empezar otra cancela la anterior.
   const nuevaPeticion = useCallback(() => {
     peticion.current?.abort();
     peticion.current = new AbortController();

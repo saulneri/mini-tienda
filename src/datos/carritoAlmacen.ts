@@ -2,8 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { leerCarrito, type Carrito } from '@/dominio/carrito';
 
+/** Con versión: ante un cambio incompatible, una clave nueva evita malinterpretar datos viejos. */
 const CLAVE = 'mini-tienda/carrito/v1';
 
+/** Si el almacenamiento está bloqueado se sigue con un carrito en memoria: se puede usar igual. */
 export async function cargarCarrito(): Promise<Carrito> {
   try {
     return leerCarrito(await AsyncStorage.getItem(CLAVE));

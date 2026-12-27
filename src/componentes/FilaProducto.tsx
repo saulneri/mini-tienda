@@ -19,6 +19,7 @@ export const ALTO_FILA = 154;
 
 type Props = { producto: Producto; distincion?: Distincion };
 
+/** Memorizada: al deslizar o agregar al carrito, las filas que no cambian no se vuelven a pintar. */
 export const FilaProducto = memo(function FilaProducto({ producto, distincion }: Props) {
   const agotado = estaAgotado(producto);
   const costoTB = precioPorTB(producto);

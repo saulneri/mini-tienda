@@ -5,11 +5,13 @@ const URL_CATALOGO = 'https://www.cyberpuerta.mx/api-internal/hiring/catalog';
 const TAMANO_PAGINA = 100;
 const ESPERA_MAXIMA_MS = 15_000;
 
+/** Modos de prueba de la API; en la app se activan con `?simulate=`. */
 export const SIMULACIONES = ['slow', 'empty', 'error'] as const;
 export type Simulacion = (typeof SIMULACIONES)[number];
 
 export type Pagina = { productos: Producto[]; total: number; totalPaginas: number };
 
+/** Distingue lo que la persona puede resolver (su conexión) de lo que no (el servidor). */
 export class ErrorCatalogo extends Error {
   constructor(
     readonly tipo: 'conexion' | 'servidor',
@@ -32,6 +34,10 @@ function leerPagina(dato: unknown): Pagina {
   };
 }
 
+/**
+ * Pide una página y la valida. Cancela a los 15 segundos o cuando lo indique `senal`; todo fallo sale
+ * como `ErrorCatalogo`.
+ */
 export async function obtenerPagina(
   pagina: number,
   { simulacion, senal }: { simulacion?: Simulacion; senal?: AbortSignal } = {},

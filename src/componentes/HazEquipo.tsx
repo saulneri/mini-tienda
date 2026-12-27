@@ -14,6 +14,7 @@ import { BotonVerCarrito } from './BotonVerCarrito';
 import { FotoProducto } from './FotoProducto';
 import { Texto } from './Texto';
 
+/** Sugiere un complemento por compatibilidad, sin afirmar qué compraron otros: la API no lo dice. */
 export function HazEquipo({ producto }: { producto: Producto }) {
   const catalogo = useCatalogo();
   const { productos } = catalogo;

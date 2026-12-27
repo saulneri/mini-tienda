@@ -23,6 +23,7 @@ export const FACETAS: readonly { id: Faceta; titulo: string }[] = [
   { id: 'marca', titulo: 'Marca' },
 ];
 
+/** «Sugeridos» respeta el orden de la API; en todos, los agotados van al final. */
 export const ORDENES: readonly { id: Orden; titulo: string }[] = [
   { id: 'sugerido', titulo: 'Sugeridos' },
   { id: 'precio-asc', titulo: 'Menor precio' },
@@ -145,6 +146,7 @@ export function opcionesDeFaceta(
   return opciones.sort((a, b) => peso(b.valor) - peso(a.valor) || a.valor.localeCompare(b.valor, 'es'));
 }
 
+/** Agrega o quita una opción y devuelve filtros nuevos. Dentro de un grupo basta cumplir una. */
 export function alternarOpcion(filtros: Filtros, faceta: Faceta, valor: string): Filtros {
   const actuales = filtros.seleccion[faceta];
   const siguientes = actuales.includes(valor)

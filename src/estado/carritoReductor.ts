@@ -6,6 +6,7 @@ export type EstadoCarrito = {
   /** Falso hasta leer lo guardado; antes de eso no se escribe, para no pisarlo. */
   recuperado: boolean;
   avisos: readonly string[];
+  /** Con su posición, para que «Deshacer» la regrese al mismo lugar. */
   ultimoQuitado: { linea: Linea; posicion: number } | null;
 };
 
@@ -30,6 +31,7 @@ function quitarLinea(estado: EstadoCarrito, id: string): EstadoCarrito {
   };
 }
 
+/** Transiciones del carrito, sin efectos: con el mismo estado y acción, el mismo resultado. */
 export function reducirCarrito(estado: EstadoCarrito, accion: AccionCarrito): EstadoCarrito {
   switch (accion.tipo) {
     case 'recuperar': {
@@ -38,6 +40,7 @@ export function reducirCarrito(estado: EstadoCarrito, accion: AccionCarrito): Es
       const previas = accion.guardado.filter((linea) => !tocados.has(linea.producto.id));
       return { ...estado, recuperado: true, lineas: [...previas, ...estado.lineas] };
     }
+    // Llega de otra pestaña, que hizo el último cambio.
     case 'reemplazar':
       return { ...estado, lineas: accion.lineas, ultimoQuitado: null };
     case 'fijar':
