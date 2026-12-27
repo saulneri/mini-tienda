@@ -6,6 +6,7 @@ import { compartirLink, urlDeProducto } from '@/compartir';
 import { Alternativas } from '@/componentes/Alternativas';
 import { AvisoBarra } from '@/componentes/AvisoBarra';
 import { Boton } from '@/componentes/Boton';
+import { BotonVerCarrito } from '@/componentes/BotonVerCarrito';
 import { BotonIcono } from '@/componentes/BotonIcono';
 import { Calificacion } from '@/componentes/Calificacion';
 import { ControlCantidad } from '@/componentes/ControlCantidad';
@@ -14,11 +15,11 @@ import { ErrorDeCatalogo } from '@/componentes/ErrorDeCatalogo';
 import { EtiquetaDistincion } from '@/componentes/EtiquetaDistincion';
 import { Existencias } from '@/componentes/Existencias';
 import { FotoProducto } from '@/componentes/FotoProducto';
+import { HazEquipo } from '@/componentes/HazEquipo';
 import { Mensaje } from '@/componentes/Mensaje';
 import { ResumenTecnico } from '@/componentes/ResumenTecnico';
 import { Texto } from '@/componentes/Texto';
 import { TituloPagina } from '@/componentes/TituloPagina';
-import { useIgnorarDobleToque } from '@/componentes/useIgnorarDobleToque';
 import { avisoDeTope, cantidadDe } from '@/dominio/carrito';
 import { formatearPrecio } from '@/dominio/formato';
 import { estaAgotado, precioPorTB, type Producto } from '@/dominio/producto';
@@ -123,6 +124,7 @@ function Detalle({ producto }: { producto: Producto }) {
           <Existencias cantidad={producto.existencias} mostrarSiempre />
         </View>
         <Alternativas producto={producto} />
+        <HazEquipo producto={producto} />
         <View style={estilos.bloque}>
           <Texto variante="subtitulo" role="heading">Especificaciones</Texto>
           <View>
@@ -157,17 +159,11 @@ function BarraCompra({ producto }: { producto: Producto }) {
         {aviso && <Texto variante="detalle" role="status">{aviso}</Texto>}
         <View style={estilos.barraFila}>
           <ControlCantidad producto={producto} titulo="Agregar al carrito" expandir />
-          {cantidad > 0 && <BotonVerCarrito />}
+          {cantidad > 0 && <BotonVerCarrito style={estilos.expandir} />}
         </View>
       </View>
     </View>
   );
-}
-
-function BotonVerCarrito() {
-  const irA = useIrA();
-  const protegido = useIgnorarDobleToque();
-  return <Boton titulo="Ver carrito" onPress={protegido(irA.carrito)} style={estilos.expandir} />;
 }
 
 const estilos = StyleSheet.create({

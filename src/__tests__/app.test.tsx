@@ -170,6 +170,43 @@ describe('inventario y carrito', () => {
   });
 });
 
+describe('haz equipo', () => {
+  const rapido = crearItem(1, { title: 'SSD Rapido Uno, 1TB', price: 3000 });
+  rapido.attributes = [
+    { title: 'Capacidad', value: '1TB' },
+    { title: 'Interface', value: 'PCI Express 4.0' },
+    { title: 'Factor de Forma', value: 'M.2' },
+    { title: 'Velocidad de lectura', value: '6000 MB/s' },
+  ];
+  const amplio = crearItem(2, { title: 'SSD Amplio Dos, 2TB', price: 4000 });
+  amplio.attributes = [
+    { title: 'Capacidad', value: '2TB' },
+    { title: 'Interface', value: 'SATA III' },
+    { title: 'Factor de Forma', value: '2.5"' },
+  ];
+
+  it('agrega los dos con un toque y un doble toque no saca de la pantalla', async () => {
+    instalarApi([rapido, amplio]);
+    await abrir('/producto/p1');
+    await fireEvent.press(await screen.findByLabelText('Agregar los dos · $7,000'));
+    await fireEvent.press(screen.getByLabelText('Los dos están en tu carrito'));
+    expect(screen).toHavePathname('/producto/p1');
+    await esperarToque();
+    await fireEvent.press(screen.getByLabelText('Los dos están en tu carrito'));
+    expect(await screen.findByText('Subtotal · 2 piezas')).toBeTruthy();
+    expect(screen.getByText('$7,000')).toBeTruthy();
+  });
+
+  it('si uno ya está en el carrito, solo cobra y agrega el otro', async () => {
+    instalarApi([rapido, amplio]);
+    await abrir('/producto/p1');
+    await fireEvent.press(await screen.findByLabelText('Agregar Rapido Uno al carrito'));
+    await fireEvent.press(await screen.findByLabelText('Agregar el que falta · $4,000'));
+    expect(screen.getByLabelText('1 en el carrito')).toBeTruthy();
+    expect(screen.getByLabelText('Los dos están en tu carrito')).toBeTruthy();
+  });
+});
+
 describe('links y navegación', () => {
   it('[LNK-03] abre un producto que no viene en la primera página', async () => {
     instalarApi(Array.from({ length: 237 }, (_, i) => crearItem(i + 1)));

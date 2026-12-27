@@ -1,5 +1,6 @@
 import { RANGOS_CAPACIDAD, rangoDeCapacidad } from './exploracion';
 import { formatearCapacidad, formatearEntero, formatearPrecio } from './formato';
+import { menorPor } from './menorPor';
 import { estaAgotado, precioPorTB, type Producto } from './producto';
 
 export type Distincion = { corta: string; explicacion: string };
@@ -14,11 +15,6 @@ const DIFERENCIA_PARA_SER_SIMILAR = 0.3;
 const MEJORA_MINIMA_DE_VELOCIDAD = 1.1;
 
 const enMinuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);
-const menorPor = <T>(lista: readonly T[], valor: (elemento: T) => number): T | undefined =>
-  lista.reduce<T | undefined>(
-    (mejor, actual) => (mejor === undefined || valor(actual) < valor(mejor) ? actual : mejor),
-    undefined,
-  );
 
 /**
  * Señala, en cada rango de capacidad, el disponible con menor costo por TB y el más rápido.
