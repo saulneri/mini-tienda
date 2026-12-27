@@ -1,6 +1,6 @@
 # Resultados contra la matriz
 
-27 de diciembre de 2026, minuto 68 del reto. La [matriz](matriz-de-pruebas.md) la escribió Codex solo con el enunciado.
+27 de diciembre de 2026, minuto 75 del reto. La [matriz](matriz-de-pruebas.md) la escribió Codex solo con el enunciado.
 
 | Casos | Cómo se comprobó | Resultado |
 |---|---|---|
@@ -25,7 +25,7 @@ Defectos encontrados y corregidos:
 - Un doble toque al quitar caía en «Deshacer» o «Agregar» y anulaba la acción.
 - Con zoom del 200 % se recortaba el importe de la línea.
 
-Límites: en horizontal, en un teléfono, solo cabe un producto completo; la búsqueda no tolera errores de escritura.
+Límites: en horizontal, en un teléfono, solo cabe un producto completo; la búsqueda corrige marcas mal escritas, pero no modelos, a propósito.
 
 ## Defectos que encontró la matriz
 

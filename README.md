@@ -63,6 +63,7 @@ Las dependencias van hacia `dominio/`, que no conoce React ni la red; por eso co
 | Traer todo el catálogo en 3 peticiones de 100 | Filtrar solo lo ya cargado daría resultados falsos. La primera página se muestra sin esperar al resto. |
 | Filas de altura fija y virtualizadas | La lista conoce cada posición sin medirla: no salta y mantiene pocas filas montadas. |
 | Solo el control de cantidad lee el carrito | Agregar un producto no vuelve a pintar el listado. |
+| Corregir marcas mal escritas, nunca modelos | «980» y «990» son productos distintos; una búsqueda flexible los confundiría. |
 | Capacidades en 6 rangos | La API trae 16 valores casi iguales (240, 250 y 256 GB). |
 | Costo por TB | Es lo que permite comparar dos SSD de distinta capacidad. |
 | Calificación con promedio bayesiano | Un 5.0 con una reseña no le gana a un 4.9 con cientos. |
@@ -77,6 +78,7 @@ Las dependencias van hacia `dominio/`, que no conoce React ni la red; por eso co
 
 ## Límites conocidos
 
+- Con el teléfono en horizontal solo cabe un producto completo por pantalla.
 - No hay pago ni cuentas; el carrito termina en el subtotal.
 - Las existencias se consultan al abrir la app, no en tiempo real.
 - Solo se probó en web; el código evita APIs exclusivas del navegador, pero no se generó un APK.
