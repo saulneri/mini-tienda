@@ -1,0 +1,49 @@
+import { Pressable, StyleSheet } from 'react-native';
+import { color, espacio, radio, tactil } from '@/tema';
+import { Icono, type NombreIcono } from './Icono';
+import { Texto } from './Texto';
+
+type Props = {
+  titulo: string;
+  onPress: () => void;
+  activo?: boolean;
+  cuenta?: number;
+  icono?: NombreIcono;
+  /** «radio» para elegir una sola opción; «checkbox» para varias; «button» si abre otra cosa. */
+  rol?: 'radio' | 'checkbox' | 'button';
+};
+
+export function Chip({ titulo, onPress, activo = false, cuenta, icono, rol = 'checkbox' }: Props) {
+  const tinte = activo ? color.sobreAcento : color.tinta;
+  return (
+    <Pressable
+      role={rol}
+      aria-checked={rol === 'button' ? undefined : activo}
+      onPress={onPress}
+      style={({ pressed }) => [estilos.chip, tactil, activo && estilos.activo, pressed && estilos.presionado]}
+    >
+      {icono && <Icono nombre={icono} tamano={18} color={tinte} />}
+      <Texto style={[estilos.texto, { color: tinte }]}>{titulo}</Texto>
+      {cuenta !== undefined && (
+        <Texto variante="detalle" style={activo && { color: tinte }}>{cuenta}</Texto>
+      )}
+    </Pressable>
+  );
+}
+
+const estilos = StyleSheet.create({
+  chip: {
+    minHeight: 40,
+    paddingHorizontal: espacio.m,
+    borderRadius: radio.total,
+    borderWidth: 1,
+    borderColor: color.borde,
+    backgroundColor: color.superficie,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  activo: { backgroundColor: color.acento, borderColor: color.acento },
+  presionado: { opacity: 0.7 },
+  texto: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
+});
