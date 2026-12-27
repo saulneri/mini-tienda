@@ -125,7 +125,7 @@ export default function PantallaCatalogo() {
         </ScrollView>
         {(fase === 'cargando' || total > 0) && (
           <View style={estilos.resumen}>
-            <Texto variante="detalle" aria-live="polite" style={estilos.conteo}>
+            <Texto variante="detalle" aria-live="polite" numberOfLines={1} style={estilos.conteo}>
               {fase === 'cargando' ? 'Cargando productos…' : pluralizar(visibles.length, 'producto', 'productos')}
               {cargandoResto && ' · cargando más…'}
             </Texto>
@@ -167,6 +167,6 @@ const estilos = StyleSheet.create({
     paddingHorizontal: espacio.l,
   },
   botonOrden: { height: 44, marginTop: -espacio.s, justifyContent: 'center' },
-  conteo: { marginTop: -espacio.s },
+  conteo: { flexShrink: 1, marginTop: -espacio.s },
   orden: { color: color.acento, fontWeight: '600' },
 });

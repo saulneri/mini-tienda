@@ -30,6 +30,11 @@ describe('explorar', () => {
   });
 });
 
+it.each(['pcie 4.0', 'PCI Express 4.0', '7,400 mb/s', '7400', '2000gb', 'western digital'])('encuentra por lo que muestra la pantalla: «%s»', (texto) => {
+  const wd = crearProducto({ id: 'wd', title: 'SSD WD Black, 2TB', capacidad: '2TB', lectura: '7400 MB/s', interfaz: 'PCI Express 4.0' });
+  expect(ids(explorar([barato, wd], { ...FILTROS_VACIOS, texto }, 'sugerido'))).toEqual(['wd']);
+});
+
 it('agrupa las capacidades por rango', () => {
   expect([120, 256, 480, 512, 960, 1000, 1920, 4000, 7000].map(rangoDeCapacidad)).toEqual([
     'Hasta 256 GB', 'Hasta 256 GB', '500 GB', '500 GB', '1 TB', '1 TB', '2 TB', '4 TB', 'Más de 4 TB',

@@ -120,7 +120,7 @@ const estilos = StyleSheet.create({
   enlace: { flex: 1, flexDirection: 'row', gap: espacio.m },
   datos: { flex: 1, gap: 2 },
   tope: { color: color.aviso, fontWeight: '600' },
-  inferior: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  inferior: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s, alignItems: 'center', justifyContent: 'space-between' },
   control: { width: 136 },
   resumen: {
     alignItems: 'center',

@@ -46,7 +46,7 @@ export const FilaProducto = memo(function FilaProducto({ producto, distincion }:
               <Texto variante="detalle" style={estilos.descuento}>−{producto.descuento}%</Texto>
             )}
           </View>
-          {costoTB !== null && <Texto variante="detalle">{formatearPrecio(Math.round(costoTB))} por TB</Texto>}
+          {costoTB !== null && <Texto variante="detalle" numberOfLines={1}>{formatearPrecio(Math.round(costoTB))} por TB</Texto>}
         </View>
         {!agotado && (
           <View style={estilos.control}>

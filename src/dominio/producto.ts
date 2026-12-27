@@ -27,17 +27,25 @@ export type Producto = {
 const PREFIJOS = /^(ssd|disco duro para nas)\s+(externo\s+)?/i;
 /** Algunos títulos repiten la marca: «WD WD Black», «Biwin Biwin NV3500». */
 const MARCA_REPETIDA = /^(\S+)\s+\1(?=\s)/i;
+/** Marcas que el catálogo abrevia y la gente busca completas. */
+const OTROS_NOMBRES: Record<string, string> = { WD: 'Western Digital' };
 const MARCAS_DE_DOS_PALABRAS = ['Team Group', 'Raspberry Pi', 'Western Digital'];
 /** La API mezcla «500GB» con «500 GB»; se muestra siempre con espacio. */
 const PEGADAS = /(\d)(TB|GB|MB)/g;
 const SIN_DATO = /^(no disponible|n\/?a|-)?$/i;
 
+/**
+ * Deja búsqueda y catálogo en los mismos términos que ve la persona: «PCIe», «1 TB», «14,900 MB/s».
+ */
 export function normalizarTexto(texto: string): string {
   return texto
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/pci express/g, 'pcie')
+    .replace(/(\d),(?=\d{3}\b)/g, '$1')
     .replace(/(\d)\s+(tb|gb|mb)/g, '$1$2')
+    .replace(/(\d)000gb/g, '$1tb')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -108,7 +116,7 @@ export function leerProducto(dato: unknown): Producto | null {
     lecturaMBs: leerVelocidad(atributo('Velocidad de lectura')),
     interfaz: atributo('Interface'),
     formato: atributo('Factor de Forma'),
-    indice: normalizarTexto([titulo, marca, sku, ...atributos.map((a) => a.valor)].join(' ')),
+    indice: normalizarTexto([titulo, marca, OTROS_NOMBRES[marca] ?? '', sku, ...atributos.map((a) => a.valor)].join(' ')),
   };
 }
 
