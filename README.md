@@ -8,6 +8,7 @@ Mini app de e-commerce móvil hecha con React Native (Expo 58) y publicada en we
 
 - **Catálogo** de 247 productos con estados de carga, vacío, error y carga parcial, todos con salida.
 - **Exploración** por texto, capacidad, marca, interfaz, formato y disponibilidad, con orden por precio, costo por TB, velocidad o calificación.
+- **Ayuda para decidir:** alternativas con su ventaja concreta («$300 menos», «2 TB por $600 más») y distinciones por capacidad, calculadas solo con datos reales.
 - **Carrito** persistente que respeta existencias, avisa si algo cambió desde la última visita y permite deshacer.
 - **Links directos** a cada producto, incluido el caso de uno que no existe.
 
@@ -63,6 +64,9 @@ Las dependencias van hacia `dominio/`, que no conoce React ni la red; por eso co
 | Solo el control de cantidad lee el carrito | Agregar un producto no vuelve a pintar el listado. |
 | Capacidades en 6 rangos | La API trae 16 valores casi iguales (240, 250 y 256 GB). |
 | Costo por TB | Es lo que permite comparar dos SSD de distinta capacidad. |
+| Calificación con promedio bayesiano | Un 5.0 con una reseña no le gana a un 4.9 con cientos. |
+| Alternativas del mismo formato y conexión | Un SSD SATA no reemplaza a uno PCIe aunque ambos sean M.2. |
+| Sin urgencia falsa ni prueba social inventada | Las existencias y calificaciones que se muestran son las de la API. |
 | Agotados al final y visibles | Informan sin estorbar la compra. |
 | Un producto agotado conserva su línea en cero | Quien compra ve qué pasó, en lugar de que desaparezca. |
 
