@@ -1,6 +1,6 @@
 # Resultados contra la matriz
 
-27 de diciembre de 2026, minuto 47 del reto. La [matriz](matriz-de-pruebas.md) la escribió Codex solo con el enunciado.
+27 de diciembre de 2026, minuto 68 del reto. La [matriz](matriz-de-pruebas.md) la escribió Codex solo con el enunciado.
 
 | Casos | Cómo se comprobó | Resultado |
 |---|---|---|
@@ -13,6 +13,19 @@
 | EXP-01 · ACC-02, 03 | 320, 375 y 1280 px; Tab, Enter y Escape; áreas de 44 px | Pasan; faltan texto al 200 % y contraste medido |
 | CAT-01 · ACC-01 | — | Sin probar: teléfono real y lector de pantalla |
 | PAG-05 | — | No aplica: no hay carga incremental al desplazarse |
+
+## Recorrido manual, fuera de la matriz
+
+Toques reales en Chrome sobre producción. Pasan: compra completa, red caída antes y después de cargar, fallo de una sola página, almacenamiento bloqueado, carrito de 4,990 piezas, 25 toques seguidos en +, Atrás y Adelante, compartir con y sin menú del sistema, y anchos de 188 a 1280 px.
+
+Defectos encontrados y corregidos:
+
+- Sin red, abrir un producto dejaba la pantalla en blanco: las pantallas se descargaban por separado.
+- «pcie», «14,900» y «western digital» no encontraban lo que la pantalla muestra.
+- Un doble toque al quitar caía en «Deshacer» o «Agregar» y anulaba la acción.
+- Con zoom del 200 % se recortaba el importe de la línea.
+
+Límites: en horizontal, en un teléfono, solo cabe un producto completo; la búsqueda no tolera errores de escritura.
 
 ## Defectos que encontró la matriz
 
