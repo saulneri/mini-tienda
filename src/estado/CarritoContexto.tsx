@@ -1,5 +1,6 @@
-import { createContext, use, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { createContext, use, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { cargarCarrito, escucharOtrasPestanas, guardarCarrito } from '@/datos/carritoAlmacen';
+import { MARGEN_DOBLE_TOQUE_MS } from '@/dobleToque';
 import { calcularSubtotal, contarPiezas, type ProductoEnCarrito } from '@/dominio/carrito';
 import { useCatalogo } from './CatalogoContexto';
 import { CARRITO_INICIAL, reducirCarrito, type EstadoCarrito } from './carritoReductor';
@@ -43,22 +44,37 @@ export function CarritoProveedor({ children }: { children: ReactNode }) {
     if (recuperado && porId.size > 0) despachar({ tipo: 'reconciliar', catalogo: porId, completo });
   }, [completo, porId, recuperado]);
 
-  const valor = useMemo<CarritoCompartido>(
-    () => ({
+  const ultimaQuita = useRef(0);
+
+  const valor = useMemo<CarritoCompartido>(() => {
+    // Al quitar algo, «Deshacer» o «Agregar» aparecen bajo el dedo: el segundo toque de un doble
+    // toque anularía lo que la persona acaba de hacer.
+    const siNoEsDobleToque = (accion: () => void) => {
+      if (Date.now() - ultimaQuita.current >= MARGEN_DOBLE_TOQUE_MS) accion();
+    };
+    const quitar = (id: string) => {
+      ultimaQuita.current = Date.now();
+      despachar({ tipo: 'quitar', id });
+    };
+    return {
       ...estado,
       piezas: contarPiezas(estado.lineas),
       subtotal: calcularSubtotal(estado.lineas),
-      fijar: (producto, cantidad) => despachar({ tipo: 'fijar', producto, cantidad }),
-      quitar: (id) => despachar({ tipo: 'quitar', id }),
-      deshacer: () => {
-        despachar({ tipo: 'deshacer' });
-        // La línea pudo quitarse antes de conocer las existencias vigentes.
-        if (porId.size > 0) despachar({ tipo: 'reconciliar', catalogo: porId, completo });
-      },
+      fijar: (producto, cantidad) =>
+        siNoEsDobleToque(() => {
+          if (cantidad <= 0) quitar(producto.id);
+          else despachar({ tipo: 'fijar', producto, cantidad });
+        }),
+      quitar: (id) => siNoEsDobleToque(() => quitar(id)),
+      deshacer: () =>
+        siNoEsDobleToque(() => {
+          despachar({ tipo: 'deshacer' });
+          // La línea pudo quitarse antes de conocer las existencias vigentes.
+          if (porId.size > 0) despachar({ tipo: 'reconciliar', catalogo: porId, completo });
+        }),
       descartarAvisos: () => despachar({ tipo: 'descartarAvisos' }),
-    }),
-    [completo, estado, porId],
-  );
+    };
+  }, [completo, estado, porId]);
   return <Contexto value={valor}>{children}</Contexto>;
 }
 

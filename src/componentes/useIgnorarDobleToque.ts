@@ -1,6 +1,5 @@
 import { useState } from 'react';
-
-const MARGEN_MS = 350;
+import { MARGEN_DOBLE_TOQUE_MS } from '@/dobleToque';
 
 /**
  * Para controles que aparecen justo donde se acaba de tocar: descarta el segundo toque de un doble
@@ -9,6 +8,6 @@ const MARGEN_MS = 350;
 export function useIgnorarDobleToque() {
   const [aparicion] = useState(() => Date.now());
   return (accion: () => void) => () => {
-    if (Date.now() - aparicion >= MARGEN_MS) accion();
+    if (Date.now() - aparicion >= MARGEN_DOBLE_TOQUE_MS) accion();
   };
 }

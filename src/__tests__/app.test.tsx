@@ -162,6 +162,9 @@ describe('inventario y carrito', () => {
     await fireEvent.press(await screen.findByLabelText('Quitar Marca1 Modelo1 del carrito'));
     expect(await screen.findByText('Tu carrito está vacío')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Deshacer'));
+    expect(screen.getByText('Tu carrito está vacío')).toBeTruthy(); // segundo toque de un doble toque
+    await esperarToque();
+    await fireEvent.press(screen.getByLabelText('Deshacer'));
     expect(await screen.findByText('Subtotal · 2 piezas')).toBeTruthy();
     await unmount();
     await AsyncStorage.setItem(CLAVE, '{corrupto');
