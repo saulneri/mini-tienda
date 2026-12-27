@@ -27,6 +27,10 @@ describe('cantidades', () => {
   });
 });
 
+it.each([[-1, 0], [0, 0], [1.5, 1], [4, 3], [999_999, 3], [NaN, 0]])('[INV-04] pedir %p piezas de 3 deja %p', (pedidas, quedan) => {
+  expect(cantidadDe(fijarCantidad([], a, pedidas), 'a')).toBe(quedan);
+});
+
 describe('reconciliar', () => {
   it('baja la cantidad si hay menos existencias y avisa', () => {
     const r = reconciliar(con([a, 3]), catalogo(crearProducto({ id: 'a', price: 1000, stock: 1 })), true);
@@ -60,7 +64,7 @@ describe('leerCarrito', () => {
     const carrito = con([a, 2]);
     expect(leerCarrito(JSON.stringify(carrito))).toEqual(carrito);
   });
-  it.each([null, '', '{roto', '{"no":"lista"}', '[{"cantidad":1}]', '[null]'])('ignora datos inválidos: %s', (dato) => {
+  it.each([null, '', '{roto', '{"no":"lista"}', '[{"cantidad":1}]', '[null]', JSON.stringify([{ producto: crearProducto(), cantidad: -7 }])])('ignora datos inválidos: %s', (dato) => {
     expect(leerCarrito(dato)).toEqual([]);
   });
 });

@@ -15,7 +15,7 @@ const resumir = ({ id, nombre, marca, precio, existencias, imagen }: ProductoEnC
 });
 
 const acotar = (cantidad: number, existencias: number) =>
-  Math.max(0, Math.min(Math.floor(cantidad), existencias));
+  Number.isFinite(cantidad) ? Math.max(0, Math.min(Math.floor(cantidad), existencias)) : 0;
 
 export const cantidadDe = (carrito: Carrito, id: string) =>
   carrito.find((linea) => linea.producto.id === id)?.cantidad ?? 0;

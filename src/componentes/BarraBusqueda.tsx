@@ -1,15 +1,19 @@
+import { useState } from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { color, espacio, radio } from '@/tema';
 import { BotonIcono } from './BotonIcono';
 import { Icono } from './Icono';
 
 export function BarraBusqueda({ valor, onCambio }: { valor: string; onCambio: (texto: string) => void }) {
+  const [enfocado, setEnfocado] = useState(false);
   return (
-    <View style={estilos.barra}>
+    <View style={[estilos.barra, enfocado && estilos.enfocada]}>
       <Icono nombre="buscar" tamano={20} color={color.tintaSuave} />
       <TextInput
         value={valor}
         onChangeText={onCambio}
+        onFocus={() => setEnfocado(true)}
+        onBlur={() => setEnfocado(false)}
         placeholder="Marca, modelo o capacidad"
         placeholderTextColor={color.tintaSuave}
         aria-label="Buscar productos"
@@ -37,6 +41,8 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     gap: espacio.s,
   },
+  // Sustituye al contorno del navegador, que quedaría dentro de la barra.
+  enfocada: { borderColor: color.acento, borderWidth: 2 },
   // 16 px como mínimo: con menos, Safari en iPhone hace zoom al enfocar el campo.
   campo: {
     flex: 1,

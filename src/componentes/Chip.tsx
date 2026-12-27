@@ -47,7 +47,7 @@ export function Chip({ titulo, onPress, activo = false, cuenta, icono, rol = 'ch
 
 const estilos = StyleSheet.create({
   chip: {
-    minHeight: 40,
+    minHeight: 44,
     paddingHorizontal: espacio.m,
     borderRadius: radio.total,
     borderWidth: 1,

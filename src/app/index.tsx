@@ -108,7 +108,7 @@ export default function PantallaCatalogo() {
               {fase === 'cargando' ? 'Cargando productos…' : pluralizar(visibles.length, 'producto', 'productos')}
               {cargandoResto && ' · cargando más…'}
             </Texto>
-            <Pressable role="button" onPress={() => setHojaAbierta(true)} hitSlop={12}>
+            <Pressable role="button" onPress={() => setHojaAbierta(true)} style={estilos.botonOrden}>
               <Texto variante="detalle" style={estilos.orden}>Orden: {tituloOrden}</Texto>
             </Pressable>
           </View>
@@ -141,9 +141,10 @@ const estilos = StyleSheet.create({
   chips: { gap: espacio.s, paddingHorizontal: espacio.l, paddingVertical: espacio.s + 2 },
   resumen: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: espacio.l,
-    paddingBottom: espacio.s,
   },
+  botonOrden: { minHeight: 44, marginTop: -espacio.s, justifyContent: 'center' },
   orden: { color: color.acento, fontWeight: '600' },
 });

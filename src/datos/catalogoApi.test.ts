@@ -22,7 +22,26 @@ it('distingue un fallo del servidor de uno de conexión', async () => {
   await expect(obtenerPagina(1)).rejects.toMatchObject({ tipo: 'conexion' });
 });
 
-it('trata un 200 que no es JSON como fallo del servidor', async () => {
+it.each([{ items: null, meta: {} }, { items: 'error' }, null])('[CAT-06] rechaza la respuesta malformada %j', async (cuerpo) => {
+  responder(cuerpo);
+  await expect(obtenerPagina(1)).rejects.toMatchObject({ tipo: 'servidor' });
+});
+
+it('[CAT-07] abandona a los 15 segundos', async () => {
+  jest.useFakeTimers();
+  jest.spyOn(globalThis, 'fetch').mockImplementation(
+    (_, opciones) =>
+      new Promise((_resolver, rechazar) => {
+        opciones?.signal?.addEventListener('abort', () => rechazar(new Error('Abortada')));
+      }),
+  );
+  const resultado = expect(obtenerPagina(1)).rejects.toMatchObject({ tipo: 'conexion' });
+  await jest.advanceTimersByTimeAsync(15_000);
+  await resultado;
+  jest.useRealTimers();
+});
+
+it('[CAT-06] trata un 200 que no es JSON como fallo del servidor', async () => {
   jest.spyOn(globalThis, 'fetch').mockResolvedValue({
     ok: true, status: 200, json: async () => { throw new SyntaxError('Unexpected token <'); },
   } as unknown as Response);
