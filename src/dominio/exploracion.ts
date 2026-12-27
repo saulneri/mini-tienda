@@ -67,23 +67,49 @@ const enPalabras = (texto: string) => normalizarTexto(texto).split(' ').filter(B
 const ascendente = (a: number | null, b: number | null) => (a ?? Infinity) - (b ?? Infinity) || 0;
 const descendente = (a: number | null, b: number | null) => (b ?? -Infinity) - (a ?? -Infinity) || 0;
 
-const COMPARADORES: Record<Orden, (a: Producto, b: Producto) => number> = {
+type Comparador = (a: Producto, b: Producto) => number;
+
+const COMPARADORES: Record<Exclude<Orden, 'calificacion'>, Comparador> = {
   sugerido: () => 0,
   'precio-asc': (a, b) => ascendente(a.precio, b.precio),
   'precio-desc': (a, b) => descendente(a.precio, b.precio),
   'costo-tb': (a, b) => ascendente(precioPorTB(a), precioPorTB(b)),
   velocidad: (a, b) => descendente(a.lecturaMBs, b.lecturaMBs),
-  calificacion: (a, b) =>
-    descendente(a.calificacion.promedio, b.calificacion.promedio) ||
-    descendente(a.calificacion.total, b.calificacion.total),
 };
+
+/** Reseñas necesarias para que la opinión propia pese tanto como el promedio del catálogo. */
+const RESENAS_DE_REFERENCIA = 10;
+
+/**
+ * Promedio bayesiano: con pocas reseñas, la calificación se acerca a la media del catálogo.
+ * Evita que un 5.0 con una sola opinión le gane a un 4.9 con cientos.
+ */
+export function puntuar(productos: readonly Producto[]): ReadonlyMap<string, number> {
+  const conResenas = productos.filter((p) => p.calificacion.total > 0);
+  const total = conResenas.reduce((suma, p) => suma + p.calificacion.total, 0);
+  const puntos = conResenas.reduce((suma, p) => suma + p.calificacion.promedio * p.calificacion.total, 0);
+  const media = total > 0 ? puntos / total : 0;
+  return new Map(
+    conResenas.map(({ id, calificacion: { promedio, total: resenas } }) => [
+      id,
+      (promedio * resenas + media * RESENAS_DE_REFERENCIA) / (resenas + RESENAS_DE_REFERENCIA),
+    ]),
+  );
+}
+
+function compararPor(orden: Orden, productos: readonly Producto[]): Comparador {
+  if (orden !== 'calificacion') return COMPARADORES[orden];
+  const puntajes = puntuar(productos);
+  return (a, b) => descendente(puntajes.get(a.id) ?? null, puntajes.get(b.id) ?? null);
+}
 
 /** Filtra y ordena. Los agotados quedan siempre al final para no estorbar la compra. */
 export function explorar(productos: readonly Producto[], filtros: Filtros, orden: Orden): Producto[] {
   const palabras = enPalabras(filtros.texto);
+  const comparar = compararPor(orden, productos);
   return productos
     .filter((producto) => cumple(producto, filtros, palabras))
-    .sort((a, b) => Number(estaAgotado(a)) - Number(estaAgotado(b)) || COMPARADORES[orden](a, b));
+    .sort((a, b) => Number(estaAgotado(a)) - Number(estaAgotado(b)) || comparar(a, b));
 }
 
 export type OpcionFaceta = { valor: string; cantidad: number };

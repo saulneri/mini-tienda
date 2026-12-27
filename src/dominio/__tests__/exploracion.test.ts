@@ -53,3 +53,15 @@ it('mantiene las opciones en su lugar aunque cambie su conteo', () => {
     { valor: 'Samsung', cantidad: 1 },
   ]);
 });
+
+it('un 5.0 con una reseña no le gana a un 4.9 con cientos, y sin reseñas va al final', () => {
+  const lista = [
+    crearProducto({ id: 'sin' }),
+    crearProducto({ id: 'una', rating: 5, resenas: 1 }),
+    crearProducto({ id: 'cientos', rating: 4.9, resenas: 300 }),
+    crearProducto({ id: 'mala', rating: 3, resenas: 50 }),
+  ];
+  const ordenados = explorar(lista, FILTROS_VACIOS, 'calificacion');
+  expect(ids(ordenados)).toEqual(['cientos', 'una', 'mala', 'sin']);
+  expect(ordenados[0]).toBe(lista[2]);
+});

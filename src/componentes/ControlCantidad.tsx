@@ -1,10 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet } from 'react-native';
 import { cantidadDe, type ProductoEnCarrito } from '@/dominio/carrito';
 import { formatearEntero } from '@/dominio/formato';
 import { useCarrito } from '@/estado/CarritoContexto';
 import { color, radio } from '@/tema';
 import { Boton } from './Boton';
 import { BotonIcono } from './BotonIcono';
+import { useImpulso } from './movimiento';
 import { Texto } from './Texto';
 import { useIgnorarDobleToque } from './useIgnorarDobleToque';
 
@@ -17,27 +18,38 @@ type Props = { producto: ProductoEnCarrito; titulo?: string; expandir?: boolean 
 export function ControlCantidad({ producto, titulo = 'Agregar', expandir = false }: Props) {
   const { lineas, fijar } = useCarrito();
   const cantidad = cantidadDe(lineas, producto.id);
+  // Vive aquí y no en el contador: así no se anima al volver a montar filas que ya tenían piezas.
+  const { progreso, lanzar } = useImpulso();
 
-  if (cantidad > 0) return <Contador producto={producto} cantidad={cantidad} expandir={expandir} />;
+  if (cantidad > 0) {
+    return <Contador producto={producto} cantidad={cantidad} expandir={expandir} entrada={progreso} />;
+  }
   return (
     <Boton
       titulo={titulo}
       etiqueta={`Agregar ${producto.nombre} al carrito`}
       icono="mas"
-      onPress={() => fijar(producto, 1)}
+      onPress={() => {
+        fijar(producto, 1);
+        lanzar();
+      }}
       style={expandir && estilos.expandir}
     />
   );
 }
 
-type PropsContador = { producto: ProductoEnCarrito; cantidad: number; expandir: boolean };
+type PropsContador = { producto: ProductoEnCarrito; cantidad: number; expandir: boolean; entrada: Animated.Value };
 
-function Contador({ producto, cantidad, expandir }: PropsContador) {
+function Contador({ producto, cantidad, expandir, entrada }: PropsContador) {
   const { fijar } = useCarrito();
   const protegido = useIgnorarDobleToque();
   const { nombre, existencias } = producto;
+  const aparicion = {
+    opacity: entrada.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }),
+    transform: [{ scale: entrada.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }],
+  };
   return (
-    <View style={[estilos.control, expandir && estilos.expandir]}>
+    <Animated.View style={[estilos.control, expandir && estilos.expandir, aparicion]}>
       <BotonIcono
         icono={cantidad === 1 ? 'quitar' : 'menos'}
         etiqueta={cantidad === 1 ? `Quitar ${nombre} del carrito` : `Quitar una pieza de ${nombre}`}
@@ -54,7 +66,7 @@ function Contador({ producto, cantidad, expandir }: PropsContador) {
         deshabilitado={cantidad >= existencias}
         tinte={color.acento}
       />
-    </View>
+    </Animated.View>
   );
 }
 

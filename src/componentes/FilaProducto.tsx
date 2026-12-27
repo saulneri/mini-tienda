@@ -1,28 +1,19 @@
 import { Link } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { formatearCapacidad, formatearEntero, formatearPrecio } from '@/dominio/formato';
+import { formatearPrecio } from '@/dominio/formato';
 import { estaAgotado, precioPorTB, type Producto } from '@/dominio/producto';
+import { resumenTecnico } from '@/dominio/resumen';
 import { ANCHO_MAXIMO, color, espacio } from '@/tema';
 import { Calificacion } from './Calificacion';
 import { ControlCantidad } from './ControlCantidad';
 import { Existencias } from './Existencias';
 import { FotoProducto } from './FotoProducto';
+import { ResumenTecnico } from './ResumenTecnico';
 import { Texto } from './Texto';
 
 /** Altura fija: el listado conoce la posición de cada fila sin medirla y no salta al desplazarse. */
-export const ALTO_FILA = 172;
-
-function resumenTecnico({ capacidadGB, formato, interfaz, lecturaMBs }: Producto): string {
-  return [
-    capacidadGB && formatearCapacidad(capacidadGB),
-    formato,
-    interfaz?.replace('PCI Express', 'PCIe'),
-    lecturaMBs && `${formatearEntero(lecturaMBs)} MB/s`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
+export const ALTO_FILA = 154;
 
 export const FilaProducto = memo(function FilaProducto({ producto }: { producto: Producto }) {
   const agotado = estaAgotado(producto);
@@ -30,11 +21,11 @@ export const FilaProducto = memo(function FilaProducto({ producto }: { producto:
   return (
     <View style={estilos.fila}>
       <Link href={{ pathname: '/producto/[id]', params: { id: producto.id } }} asChild>
-        <Pressable style={estilos.enlace} aria-label={`${producto.nombre}, ${resumenTecnico(producto)}, ${formatearPrecio(producto.precio)}${agotado ? ', agotado' : ''}`}>
-          <FotoProducto uri={producto.imagen} tamano={96} atenuada={agotado} />
+        <Pressable style={estilos.enlace} aria-label={`${producto.nombre}, ${resumenTecnico(producto).join(', ')}, ${formatearPrecio(producto.precio)}${agotado ? ', agotado' : ''}`}>
+          <FotoProducto uri={producto.imagen} tamano={86} atenuada={agotado} />
           <View style={estilos.datos}>
             <Texto variante="fuerte" numberOfLines={2}>{producto.nombre}</Texto>
-            <Texto variante="detalle" numberOfLines={1}>{resumenTecnico(producto)}</Texto>
+            <ResumenTecnico producto={producto} />
             <View style={estilos.senales}>
               <Existencias cantidad={producto.existencias} />
               <Calificacion {...producto.calificacion} />
@@ -69,19 +60,19 @@ const estilos = StyleSheet.create({
     maxWidth: ANCHO_MAXIMO,
     alignSelf: 'center',
     paddingHorizontal: espacio.l,
-    paddingVertical: espacio.m,
+    paddingVertical: espacio.s + 2,
     backgroundColor: color.superficie,
     borderBottomWidth: 1,
     borderBottomColor: color.borde,
     justifyContent: 'space-between',
   },
-  enlace: { flexDirection: 'row', gap: espacio.m, height: 96 },
-  datos: { flex: 1, gap: espacio.xs, justifyContent: 'center' },
-  senales: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, minHeight: 22 },
+  enlace: { flexDirection: 'row', gap: espacio.m, height: 86 },
+  datos: { flex: 1, gap: 2, justifyContent: 'center' },
+  senales: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
   compra: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44 },
   precios: { flexShrink: 1 },
   precioFila: { flexDirection: 'row', alignItems: 'baseline', gap: espacio.s },
   descuento: { color: color.peligro, fontWeight: '700' },
   apagado: { color: color.tintaSuave },
-  control: { width: 128 },
+  control: { width: 124 },
 });

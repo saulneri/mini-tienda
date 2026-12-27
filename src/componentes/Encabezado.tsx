@@ -5,13 +5,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pluralizar } from '@/dominio/formato';
 import { useCarrito } from '@/estado/CarritoContexto';
 import { useIrA } from '@/navegacion';
-import { ANCHO_MAXIMO, color, espacio, radio } from '@/tema';
+import { ANCHO_MAXIMO, color, espacio } from '@/tema';
 import { BotonIcono } from './BotonIcono';
+import { InsigniaCarrito } from './InsigniaCarrito';
 import { Texto } from './Texto';
 
 export function BotonCarrito() {
   const irA = useIrA();
-  const { piezas } = useCarrito();
+  const { piezas, recuperado } = useCarrito();
   return (
     <View>
       <BotonIcono
@@ -19,11 +20,7 @@ export function BotonCarrito() {
         etiqueta={piezas > 0 ? `Ver carrito, ${pluralizar(piezas, 'pieza', 'piezas')}` : 'Ver carrito, vacío'}
         onPress={irA.carrito}
       />
-      {piezas > 0 && (
-        <View style={estilos.insignia} pointerEvents="none" aria-hidden>
-          <Texto style={estilos.insigniaTexto}>{piezas > 99 ? '99+' : piezas}</Texto>
-        </View>
-      )}
+      {recuperado && <InsigniaCarrito piezas={piezas} />}
     </View>
   );
 }
@@ -63,17 +60,4 @@ const estilos = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingHorizontal: espacio.xs },
   titulo: { flex: 1 },
   tituloInicio: { paddingLeft: espacio.m, fontSize: 20 },
-  insignia: {
-    position: 'absolute',
-    top: 2,
-    right: 0,
-    minWidth: 20,
-    height: 20,
-    paddingHorizontal: 5,
-    borderRadius: radio.total,
-    backgroundColor: color.acento,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  insigniaTexto: { color: color.sobreAcento, fontSize: 12, lineHeight: 16, fontWeight: '700' },
 });

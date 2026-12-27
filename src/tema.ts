@@ -26,3 +26,13 @@ export const tactil = Platform.select({
   web: { userSelect: 'none', touchAction: 'manipulation' } as object,
   default: {},
 });
+
+/** Suaviza el hundimiento de los botones en web; en nativo el cambio es inmediato. */
+export const transicionDePresion = Platform.select({
+  web: {
+    transitionProperty: 'transform, opacity',
+    transitionDuration: '110ms',
+    transitionTimingFunction: 'ease-out',
+  } as object,
+  default: {},
+});

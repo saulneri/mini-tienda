@@ -72,6 +72,18 @@ describe('catálogo', () => {
     await fireEvent.press(await screen.findByText('Marca2'));
     expect(await screen.findByText('Ver 1 producto')).toBeTruthy();
     expect(screen.getByText('Filtros · 1')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Cerrar filtros'));
+    await fireEvent.press(await screen.findByLabelText('Quitar filtro Marca2'));
+    expect(await screen.findByText('2 productos')).toBeTruthy();
+  });
+
+  it('«En stock» oculta los agotados con un toque', async () => {
+    instalarApi([crearItem(1), crearItem(2, { stock: 0 })]);
+    await abrir('/');
+    await screen.findByText('2 productos');
+    await fireEvent.press(screen.getByText('En stock'));
+    expect(await screen.findByText('1 producto')).toBeTruthy();
+    expect(screen.queryByText('Marca2 Modelo2')).toBeNull();
   });
 });
 

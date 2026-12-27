@@ -24,7 +24,7 @@ export function HojaFiltros({ visible, onCerrar, ...contenido }: Props) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onCerrar}>
       <View style={estilos.fondo}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onCerrar} aria-label="Cerrar filtros" tabIndex={-1} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onCerrar} aria-hidden tabIndex={-1} />
         <Contenido {...contenido} onCerrar={onCerrar} />
       </View>
     </Modal>
@@ -48,7 +48,7 @@ function Contenido({ productos, filtros, orden, resultados, onFiltros, onOrden, 
         </Grupo>
         <Grupo titulo="Disponibilidad">
           <Chip
-            titulo="Solo disponibles"
+            titulo="En stock"
             activo={filtros.soloDisponibles}
             onPress={() => onFiltros({ ...filtros, soloDisponibles: !filtros.soloDisponibles })}
           />

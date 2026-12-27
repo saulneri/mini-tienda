@@ -9,6 +9,8 @@ type Props = {
   activo?: boolean;
   cuenta?: number;
   icono?: NombreIcono;
+  /** Muestra una × para indicar que al tocarlo se quita. */
+  quitable?: boolean;
   /** «radio» para elegir una sola opción; «checkbox» para varias; «button» si abre otra cosa. */
   rol?: 'radio' | 'checkbox' | 'button';
 };
@@ -26,11 +28,12 @@ const activarConEspacio = (activar: () => void) =>
     default: {},
   });
 
-export function Chip({ titulo, onPress, activo = false, cuenta, icono, rol = 'checkbox' }: Props) {
+export function Chip({ titulo, onPress, activo = false, cuenta, icono, quitable = false, rol = 'checkbox' }: Props) {
   const tinte = activo ? color.sobreAcento : color.tinta;
   return (
     <Pressable
       role={rol}
+      aria-label={quitable ? `Quitar filtro ${titulo}` : undefined}
       aria-checked={rol === 'button' ? undefined : activo}
       onPress={onPress}
       {...(rol !== 'button' && activarConEspacio(onPress))}
@@ -41,6 +44,7 @@ export function Chip({ titulo, onPress, activo = false, cuenta, icono, rol = 'ch
       {cuenta !== undefined && (
         <Texto variante="detalle" style={activo && { color: tinte }}>{cuenta}</Texto>
       )}
+      {quitable && <Icono nombre="cerrar" tamano={16} color={tinte} />}
     </Pressable>
   );
 }

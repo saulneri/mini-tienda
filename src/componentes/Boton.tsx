@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { color, espacio, radio, tactil } from '@/tema';
+import { color, espacio, radio, tactil, transicionDePresion } from '@/tema';
 import { Icono, type NombreIcono } from './Icono';
+import { useMovimientoReducido } from './movimiento';
 import { Texto } from './Texto';
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function Boton({ titulo, onPress, icono, variante = 'primario', etiqueta, style }: Props) {
+  const movimientoReducido = useMovimientoReducido();
   const primario = variante === 'primario';
   const tinte = primario ? color.sobreAcento : color.acento;
   return (
@@ -25,7 +27,7 @@ export function Boton({ titulo, onPress, icono, variante = 'primario', etiqueta,
         estilos.base,
         tactil,
         primario ? estilos.primario : estilos.secundario,
-        pressed && estilos.presionado,
+        pressed && (movimientoReducido ? estilos.atenuado : estilos.hundido),
         style,
       ]}
     >
@@ -48,8 +50,10 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: espacio.s,
+    ...transicionDePresion,
   },
   primario: { backgroundColor: color.acento },
   secundario: { backgroundColor: color.superficie },
-  presionado: { opacity: 0.75 },
+  hundido: { opacity: 0.9, transform: [{ scale: 0.96 }] },
+  atenuado: { opacity: 0.75 },
 });

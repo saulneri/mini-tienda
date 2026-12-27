@@ -27,7 +27,8 @@ const estilos = StyleSheet.create({
   fila: {
     height: ALTO_FILA,
     flexShrink: 0,
-    padding: espacio.l,
+    paddingHorizontal: espacio.l,
+    paddingVertical: espacio.m,
     justifyContent: 'space-between',
     backgroundColor: color.superficie,
     borderBottomWidth: 1,
@@ -36,5 +37,5 @@ const estilos = StyleSheet.create({
   superior: { flexDirection: 'row', gap: espacio.m, alignItems: 'center' },
   lineas: { flex: 1, gap: espacio.s },
   bloque: { height: 14, borderRadius: radio.s, backgroundColor: color.borde },
-  foto: { width: 88, height: 88 },
+  foto: { width: 80, height: 80 },
 });

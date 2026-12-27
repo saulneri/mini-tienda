@@ -13,7 +13,7 @@ import { HojaFiltros } from '@/componentes/HojaFiltros';
 import { Mensaje } from '@/componentes/Mensaje';
 import { Texto } from '@/componentes/Texto';
 import { TituloPagina } from '@/componentes/TituloPagina';
-import { alternarOpcion, contarFiltros, explorar, FILTROS_VACIOS, ORDENES, RANGOS_CAPACIDAD, type Orden } from '@/dominio/exploracion';
+import { alternarOpcion, contarFiltros, explorar, FACETAS, FILTROS_VACIOS, ORDENES, RANGOS_CAPACIDAD, type Orden } from '@/dominio/exploracion';
 import { pluralizar } from '@/dominio/formato';
 import type { Producto } from '@/dominio/producto';
 import { useCatalogo } from '@/estado/CatalogoContexto';
@@ -93,6 +93,23 @@ export default function PantallaCatalogo() {
             activo={activos > 0}
             onPress={() => setHojaAbierta(true)}
           />
+          <Chip
+            titulo="En stock"
+            activo={filtros.soloDisponibles}
+            onPress={() => setFiltros({ ...filtros, soloDisponibles: !filtros.soloDisponibles })}
+          />
+          {FACETAS.filter(({ id }) => id !== 'capacidad').flatMap(({ id }) =>
+            filtros.seleccion[id].map((valor) => (
+              <Chip
+                key={`${id}-${valor}`}
+                rol="button"
+                quitable
+                activo
+                titulo={valor}
+                onPress={() => setFiltros(alternarOpcion(filtros, id, valor))}
+              />
+            )),
+          )}
           {RANGOS_CAPACIDAD.map(({ titulo }) => (
             <Chip
               key={titulo}
@@ -104,7 +121,7 @@ export default function PantallaCatalogo() {
         </ScrollView>
         {(fase === 'cargando' || total > 0) && (
           <View style={estilos.resumen}>
-            <Texto variante="detalle" aria-live="polite">
+            <Texto variante="detalle" aria-live="polite" style={estilos.conteo}>
               {fase === 'cargando' ? 'Cargando productos…' : pluralizar(visibles.length, 'producto', 'productos')}
               {cargandoResto && ' · cargando más…'}
             </Texto>
@@ -145,6 +162,7 @@ const estilos = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: espacio.l,
   },
-  botonOrden: { minHeight: 44, marginTop: -espacio.s, justifyContent: 'center' },
+  botonOrden: { height: 44, marginTop: -espacio.s, justifyContent: 'center' },
+  conteo: { marginTop: -espacio.s },
   orden: { color: color.acento, fontWeight: '600' },
 });
