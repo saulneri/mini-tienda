@@ -6,6 +6,7 @@ describe('leerProducto', () => {
     ['SSD Patriot P220, 2TB, 2.5"', 'Patriot', 'Patriot P220'],
     ['SSD Externo Adata SE880, 2TB, USB-C 3.2, Azul', 'Adata', 'Adata SE880'],
     ['SSD Team Group GX2, 256GB', 'Team Group', 'Team Group GX2'],
+    ['SSD WD WD Black SN8100 NVMe, 1TB', 'WD', 'WD Black SN8100 NVMe'],
     ['Disco Duro para NAS Synology SAT5221-960G 2.5", 960GB', 'Synology', 'Synology SAT5221-960G 2.5"'],
   ])('separa marca y nombre de «%s»', (title, marca, nombre) => {
     expect(crearProducto({ title })).toMatchObject({ marca, nombre });

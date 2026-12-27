@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { compartirLink, urlDeProducto } from '@/compartir';
+import { Alternativas } from '@/componentes/Alternativas';
 import { AvisoBarra } from '@/componentes/AvisoBarra';
 import { Boton } from '@/componentes/Boton';
 import { BotonIcono } from '@/componentes/BotonIcono';
@@ -10,9 +11,11 @@ import { Calificacion } from '@/componentes/Calificacion';
 import { ControlCantidad } from '@/componentes/ControlCantidad';
 import { BotonCarrito, Encabezado } from '@/componentes/Encabezado';
 import { ErrorDeCatalogo } from '@/componentes/ErrorDeCatalogo';
+import { EtiquetaDistincion } from '@/componentes/EtiquetaDistincion';
 import { Existencias } from '@/componentes/Existencias';
 import { FotoProducto } from '@/componentes/FotoProducto';
 import { Mensaje } from '@/componentes/Mensaje';
+import { ResumenTecnico } from '@/componentes/ResumenTecnico';
 import { Texto } from '@/componentes/Texto';
 import { TituloPagina } from '@/componentes/TituloPagina';
 import { useIgnorarDobleToque } from '@/componentes/useIgnorarDobleToque';
@@ -94,14 +97,18 @@ function BotonCompartir({ producto }: { producto: Producto }) {
 function Detalle({ producto }: { producto: Producto }) {
   const agotado = estaAgotado(producto);
   const costoTB = precioPorTB(producto);
+  const { distinciones } = useCatalogo();
+  const distincion = distinciones.get(producto.id);
   return (
     <>
       <ScrollView contentContainerStyle={estilos.contenido}>
         <View style={estilos.foto}>
-          <FotoProducto uri={producto.imagen} tamano={208} atenuada={agotado} prioridad="high" />
+          <FotoProducto uri={producto.imagen} tamano={168} atenuada={agotado} prioridad="high" />
         </View>
         <View style={estilos.bloque}>
+          {distincion && <EtiquetaDistincion>{distincion.explicacion}</EtiquetaDistincion>}
           <Texto variante="titulo" role="heading">{producto.nombre}</Texto>
+          <ResumenTecnico producto={producto} />
           <Calificacion {...producto.calificacion} />
           <View style={estilos.precioFila}>
             <Texto style={estilos.precio}>{formatearPrecio(producto.precio)}</Texto>
@@ -115,6 +122,7 @@ function Detalle({ producto }: { producto: Producto }) {
           {costoTB !== null && <Texto variante="detalle">{formatearPrecio(Math.round(costoTB))} por TB</Texto>}
           <Existencias cantidad={producto.existencias} mostrarSiempre />
         </View>
+        <Alternativas producto={producto} />
         <View style={estilos.bloque}>
           <Texto variante="subtitulo" role="heading">Especificaciones</Texto>
           <View>
@@ -171,7 +179,7 @@ const estilos = StyleSheet.create({
   pantalla: { flex: 1 },
   espera: { flex: 1 },
   contenido: { width: '100%', maxWidth: ANCHO_MAXIMO, alignSelf: 'center', gap: espacio.s, paddingBottom: espacio.xl },
-  foto: { alignItems: 'center', paddingVertical: espacio.xl, backgroundColor: color.superficie },
+  foto: { alignItems: 'center', paddingVertical: espacio.m, backgroundColor: color.superficie },
   bloque: { padding: espacio.l, gap: espacio.s, backgroundColor: color.superficie },
   precioFila: { flexDirection: 'row', alignItems: 'baseline', gap: espacio.s, marginTop: espacio.xs },
   precio: { fontSize: 28, lineHeight: 34, fontWeight: '700', fontVariant: ['tabular-nums'] },

@@ -1,18 +1,27 @@
 import type { Producto } from './producto';
 
 /** Copia mínima del producto: permite pintar el carrito guardado antes de que responda la API. */
-export type ProductoEnCarrito = Pick<Producto, 'id' | 'nombre' | 'marca' | 'precio' | 'existencias' | 'imagen'>;
+export type ProductoEnCarrito = Pick<
+  Producto,
+  'id' | 'nombre' | 'marca' | 'precio' | 'existencias' | 'imagen' | 'capacidadGB' | 'formato' | 'interfaz'
+>;
 export type Linea = { producto: ProductoEnCarrito; cantidad: number };
 export type Carrito = readonly Linea[];
 
-const resumir = ({ id, nombre, marca, precio, existencias, imagen }: ProductoEnCarrito): ProductoEnCarrito => ({
+const resumir = (producto: ProductoEnCarrito): ProductoEnCarrito => {
+  const { id, nombre, marca, precio, existencias, imagen, capacidadGB, formato, interfaz } = producto;
+  return {
   id,
   nombre,
   marca,
   precio,
   existencias,
   imagen,
-});
+  capacidadGB,
+  formato,
+  interfaz,
+  };
+};
 
 const acotar = (cantidad: number, existencias: number) =>
   Number.isFinite(cantidad) ? Math.max(0, Math.min(Math.floor(cantidad), existencias)) : 0;
@@ -96,12 +105,18 @@ function esLinea(dato: unknown): dato is Linea {
   );
 }
 
+/** Los carritos guardados por versiones anteriores no traían especificaciones. */
+const completar = ({ producto, cantidad }: Linea): Linea => ({
+  producto: { ...producto, capacidadGB: producto.capacidadGB ?? null, formato: producto.formato ?? null, interfaz: producto.interfaz ?? null },
+  cantidad,
+});
+
 /** Lee lo guardado en el dispositivo; descarta lo que no tenga la forma esperada. */
 export function leerCarrito(serializado: string | null): Carrito {
   if (!serializado) return [];
   try {
     const datos: unknown = JSON.parse(serializado);
-    return Array.isArray(datos) ? datos.filter(esLinea) : [];
+    return Array.isArray(datos) ? datos.filter(esLinea).map(completar) : [];
   } catch {
     return [];
   }

@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvisoBarra } from '@/componentes/AvisoBarra';
@@ -20,11 +20,10 @@ import { useCatalogo } from '@/estado/CatalogoContexto';
 import { color, espacio } from '@/tema';
 
 const clave = (producto: Producto) => producto.id;
-const pintarFila = ({ item }: { item: Producto }) => <FilaProducto producto={item} />;
 const medirFila = (_: unknown, index: number) => ({ length: ALTO_FILA, offset: ALTO_FILA * index, index });
 
 export default function PantallaCatalogo() {
-  const { fase, productos, total, faltantes, cargandoResto, reintentar } = useCatalogo();
+  const { fase, productos, total, faltantes, cargandoResto, distinciones, reintentar } = useCatalogo();
   const { bottom } = useSafeAreaInsets();
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
   const [orden, setOrden] = useState<Orden>('sugerido');
@@ -36,6 +35,11 @@ export default function PantallaCatalogo() {
   const visibles = useMemo(() => explorar(productos, filtrosDiferidos, orden), [productos, filtrosDiferidos, orden]);
   const activos = contarFiltros(filtros);
   const tituloOrden = ORDENES.find(({ id }) => id === orden)?.titulo;
+
+  const pintarFila = useCallback(
+    ({ item }: { item: Producto }) => <FilaProducto producto={item} distincion={distinciones.get(item.id)} />,
+    [distinciones],
+  );
 
   useEffect(() => {
     lista.current?.scrollToOffset({ offset: 0, animated: false });

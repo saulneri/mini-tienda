@@ -9,6 +9,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { Existencias } from '@/componentes/Existencias';
 import { FotoProducto } from '@/componentes/FotoProducto';
 import { Mensaje } from '@/componentes/Mensaje';
+import { ResumenTecnico } from '@/componentes/ResumenTecnico';
 import { Texto } from '@/componentes/Texto';
 import { TituloPagina } from '@/componentes/TituloPagina';
 import type { Linea } from '@/dominio/carrito';
@@ -66,6 +67,7 @@ function FilaCarrito({ linea: { producto, cantidad } }: { linea: Linea }) {
             <FotoProducto uri={producto.imagen} tamano={72} atenuada={agotado} />
             <View style={estilos.datos}>
               <Texto variante="fuerte" numberOfLines={2}>{producto.nombre}</Texto>
+              <ResumenTecnico producto={producto} />
               <Texto variante="detalle">{formatearPrecio(producto.precio)} c/u</Texto>
               {cantidad >= producto.existencias && !agotado ? (
                 <Texto variante="detalle" style={estilos.tope}>Máximo disponible: {producto.existencias}</Texto>
@@ -91,16 +93,16 @@ function FilaCarrito({ linea: { producto, cantidad } }: { linea: Linea }) {
 
 function Resumen() {
   const { piezas, subtotal } = useCarrito();
+  const irA = useIrA();
   const { bottom } = useSafeAreaInsets();
   return (
     <View style={[estilos.resumen, { paddingBottom: espacio.l + bottom }]}>
       <View style={estilos.resumenFila}>
-        <View style={estilos.datos}>
-          <Texto variante="fuerte">Subtotal · {pluralizar(piezas, 'pieza', 'piezas')}</Texto>
-          <Texto variante="detalle">No incluye envío. El pago no forma parte de esta demo.</Texto>
-        </View>
+        <Texto variante="fuerte" style={estilos.datos}>Subtotal · {pluralizar(piezas, 'pieza', 'piezas')}</Texto>
         <Texto style={estilos.subtotal} aria-live="polite">{formatearPrecio(subtotal)}</Texto>
       </View>
+      <Boton titulo="Seguir comprando" variante="secundario" onPress={irA.catalogo} style={estilos.seguir} />
+      <Texto variante="detalle">No incluye envío. El pago no forma parte de esta demo.</Texto>
     </View>
   );
 }
@@ -124,11 +126,13 @@ const estilos = StyleSheet.create({
   control: { width: 136 },
   resumen: {
     alignItems: 'center',
+    gap: espacio.s,
     padding: espacio.l,
     backgroundColor: color.superficie,
     borderTopWidth: 1,
     borderTopColor: color.borde,
   },
   resumenFila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, width: '100%', maxWidth: ANCHO_MAXIMO },
+  seguir: { width: '100%', maxWidth: ANCHO_MAXIMO },
   subtotal: { fontSize: 24, lineHeight: 30, fontWeight: '700', fontVariant: ['tabular-nums'] },
 });

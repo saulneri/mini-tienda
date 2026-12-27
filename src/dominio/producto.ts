@@ -25,6 +25,8 @@ export type Producto = {
 };
 
 const PREFIJOS = /^(ssd|disco duro para nas)\s+(externo\s+)?/i;
+/** Algunos títulos repiten la marca: «WD WD Black», «Biwin Biwin NV3500». */
+const MARCA_REPETIDA = /^(\S+)\s+\1(?=\s)/i;
 const MARCAS_DE_DOS_PALABRAS = ['Team Group', 'Raspberry Pi', 'Western Digital'];
 /** La API mezcla «500GB» con «500 GB»; se muestra siempre con espacio. */
 const PEGADAS = /(\d)(TB|GB|MB)/g;
@@ -84,7 +86,7 @@ export function leerProducto(dato: unknown): Producto | null {
 
   const atributos = leerAtributos(dato.attributes);
   const atributo = (nombre: string) => atributos.find((a) => a.titulo === nombre)?.valor ?? null;
-  const sinPrefijo = titulo.replace(PREFIJOS, '');
+  const sinPrefijo = titulo.replace(PREFIJOS, '').replace(MARCA_REPETIDA, '$1');
   const marca = leerMarca(sinPrefijo);
   const sku = texto(dato.sku);
   const calificacion = esObjeto(dato.rating) ? dato.rating : {};

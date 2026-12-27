@@ -2,11 +2,13 @@ import { Link } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { formatearPrecio } from '@/dominio/formato';
+import type { Distincion } from '@/dominio/recomendaciones';
 import { estaAgotado, precioPorTB, type Producto } from '@/dominio/producto';
 import { resumenTecnico } from '@/dominio/resumen';
 import { ANCHO_MAXIMO, color, espacio } from '@/tema';
 import { Calificacion } from './Calificacion';
 import { ControlCantidad } from './ControlCantidad';
+import { EtiquetaDistincion } from './EtiquetaDistincion';
 import { Existencias } from './Existencias';
 import { FotoProducto } from './FotoProducto';
 import { ResumenTecnico } from './ResumenTecnico';
@@ -15,16 +17,19 @@ import { Texto } from './Texto';
 /** Altura fija: el listado conoce la posición de cada fila sin medirla y no salta al desplazarse. */
 export const ALTO_FILA = 154;
 
-export const FilaProducto = memo(function FilaProducto({ producto }: { producto: Producto }) {
+type Props = { producto: Producto; distincion?: Distincion };
+
+export const FilaProducto = memo(function FilaProducto({ producto, distincion }: Props) {
   const agotado = estaAgotado(producto);
   const costoTB = precioPorTB(producto);
   return (
     <View style={estilos.fila}>
       <Link href={{ pathname: '/producto/[id]', params: { id: producto.id } }} asChild>
-        <Pressable style={estilos.enlace} aria-label={`${producto.nombre}, ${resumenTecnico(producto).join(', ')}, ${formatearPrecio(producto.precio)}${agotado ? ', agotado' : ''}`}>
+        <Pressable style={estilos.enlace} aria-label={`${producto.nombre}, ${resumenTecnico(producto).join(', ')}, ${formatearPrecio(producto.precio)}${agotado ? ', agotado' : ''}${distincion ? `, ${distincion.explicacion}` : ''}`}>
           <FotoProducto uri={producto.imagen} tamano={86} atenuada={agotado} />
           <View style={estilos.datos}>
-            <Texto variante="fuerte" numberOfLines={2}>{producto.nombre}</Texto>
+            {distincion && <EtiquetaDistincion>{distincion.corta}</EtiquetaDistincion>}
+            <Texto variante="fuerte" numberOfLines={distincion ? 1 : 2}>{producto.nombre}</Texto>
             <ResumenTecnico producto={producto} />
             <View style={estilos.senales}>
               <Existencias cantidad={producto.existencias} />

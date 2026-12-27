@@ -2,10 +2,13 @@ import { useGlobalSearchParams } from 'expo-router';
 import { createContext, use, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { ErrorCatalogo, obtenerPagina, SIMULACIONES, type Simulacion } from '@/datos/catalogoApi';
 import type { Producto } from '@/dominio/producto';
-import { ESTADO_INICIAL, reducirCatalogo, type EstadoCatalogo } from './catalogoReductor';
+import { distinguir, type Distincion } from '@/dominio/recomendaciones';
+import { ESTADO_INICIAL, estaCompleto, reducirCatalogo, type EstadoCatalogo } from './catalogoReductor';
 
 type Catalogo = EstadoCatalogo & {
   porId: ReadonlyMap<string, Producto>;
+  /** Productos que destacan en su capacidad; vacío hasta recibir todo el catálogo. */
+  distinciones: ReadonlyMap<string, Distincion>;
   /** Reintenta todo si no hay nada en pantalla, o solo las páginas que faltaron. */
   reintentar: () => void;
 };
@@ -74,7 +77,12 @@ export function CatalogoProveedor({ children }: { children: ReactNode }) {
   }, [cargarPaginas, cargarTodo, faltantes, fase, nuevaPeticion]);
 
   const porId = useMemo(() => new Map(productos.map((p) => [p.id, p])), [productos]);
-  const valor = useMemo(() => ({ ...estado, porId, reintentar }), [estado, porId, reintentar]);
+  const completo = estaCompleto(estado);
+  const distinciones = useMemo(() => distinguir(completo ? productos : []), [completo, productos]);
+  const valor = useMemo(
+    () => ({ ...estado, porId, distinciones, reintentar }),
+    [distinciones, estado, porId, reintentar],
+  );
   return <Contexto value={valor}>{children}</Contexto>;
 }
 
