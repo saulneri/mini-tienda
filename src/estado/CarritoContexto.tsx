@@ -50,10 +50,14 @@ export function CarritoProveedor({ children }: { children: ReactNode }) {
       subtotal: calcularSubtotal(estado.lineas),
       fijar: (producto, cantidad) => despachar({ tipo: 'fijar', producto, cantidad }),
       quitar: (id) => despachar({ tipo: 'quitar', id }),
-      deshacer: () => despachar({ tipo: 'deshacer' }),
+      deshacer: () => {
+        despachar({ tipo: 'deshacer' });
+        // La línea pudo quitarse antes de conocer las existencias vigentes.
+        if (porId.size > 0) despachar({ tipo: 'reconciliar', catalogo: porId, completo });
+      },
       descartarAvisos: () => despachar({ tipo: 'descartarAvisos' }),
     }),
-    [estado],
+    [completo, estado, porId],
   );
   return <Contexto value={valor}>{children}</Contexto>;
 }

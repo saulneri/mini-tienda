@@ -1,4 +1,4 @@
-import { Link, useRouter } from 'expo-router';
+import { Link } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvisoBarra } from '@/componentes/AvisoBarra';
@@ -14,18 +14,19 @@ import { TituloPagina } from '@/componentes/TituloPagina';
 import type { Linea } from '@/dominio/carrito';
 import { formatearPrecio, pluralizar } from '@/dominio/formato';
 import { useCarrito } from '@/estado/CarritoContexto';
+import { useIrA } from '@/navegacion';
 import { ANCHO_MAXIMO, color, espacio } from '@/tema';
 
 export default function PantallaCarrito() {
   const { lineas, recuperado, avisos, ultimoQuitado, deshacer, descartarAvisos } = useCarrito();
-  const router = useRouter();
+  const irA = useIrA();
 
   const cuerpo = () => {
     if (!recuperado) return <ActivityIndicator style={estilos.espera} size="large" color={color.acento} />;
     if (lineas.length === 0) {
       return (
         <Mensaje icono="carrito" titulo="Tu carrito está vacío" detalle="Lo que agregues se guarda en este dispositivo, aunque cierres la app.">
-          <Boton titulo="Ver catálogo" onPress={() => router.navigate('/')} />
+          <Boton titulo="Ver catálogo" onPress={irA.catalogo} />
         </Mensaje>
       );
     }
@@ -61,7 +62,7 @@ function FilaCarrito({ linea: { producto, cantidad } }: { linea: Linea }) {
     <View style={estilos.fila}>
       <View style={estilos.superior}>
         <Link href={{ pathname: '/producto/[id]', params: { id: producto.id } }} asChild>
-          <Pressable style={estilos.enlace} aria-label={`Ver ${producto.nombre}`}>
+          <Pressable style={estilos.enlace} aria-label={`Ver ${producto.nombre}${agotado ? ', agotado' : ''}`}>
             <FotoProducto uri={producto.imagen} tamano={72} atenuada={agotado} />
             <View style={estilos.datos}>
               <Texto variante="fuerte" numberOfLines={2}>{producto.nombre}</Texto>

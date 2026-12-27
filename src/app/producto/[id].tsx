@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,12 +20,13 @@ import { formatearPrecio, pluralizar } from '@/dominio/formato';
 import { estaAgotado, precioPorTB, type Producto } from '@/dominio/producto';
 import { useCarrito } from '@/estado/CarritoContexto';
 import { useCatalogo } from '@/estado/CatalogoContexto';
-import { ANCHO_MAXIMO, color, espacio, radio } from '@/tema';
+import { useIrA } from '@/navegacion';
+import { ANCHO_MAXIMO, color, espacio } from '@/tema';
 
 export default function PantallaProducto() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { fase, porId, faltantes, cargandoResto, reintentar } = useCatalogo();
-  const router = useRouter();
+  const { fase, porId, total, faltantes, cargandoResto, reintentar } = useCatalogo();
+  const irA = useIrA();
   const producto = porId.get(id);
 
   const cuerpo = () => {
@@ -34,17 +35,17 @@ export default function PantallaProducto() {
     if (fase === 'cargando' || cargandoResto) {
       return <ActivityIndicator style={estilos.espera} size="large" color={color.acento} aria-label="Cargando producto" />;
     }
-    // Con páginas sin recibir no se puede afirmar que el producto no exista.
-    if (faltantes.length > 0) {
+    // Con el catálogo vacío o páginas sin recibir no se puede afirmar que el producto no exista.
+    if (total === 0 || faltantes.length > 0) {
       return (
-        <Mensaje icono="buscar" titulo="No pudimos buscar en todo el catálogo" detalle="Faltó cargar una parte. Inténtalo de nuevo para encontrar este producto.">
+        <Mensaje icono="buscar" titulo="No pudimos buscar en todo el catálogo" detalle="Falta información por cargar. Inténtalo de nuevo para encontrar este producto.">
           <Boton titulo="Reintentar" onPress={reintentar} />
         </Mensaje>
       );
     }
     return (
       <Mensaje icono="buscar" titulo="Este producto no existe" detalle="El link puede estar incompleto o el producto ya no forma parte del catálogo.">
-        <Boton titulo="Ver catálogo" onPress={() => router.replace('/')} />
+        <Boton titulo="Ver catálogo" onPress={irA.catalogo} />
       </Mensaje>
     );
   };
@@ -132,13 +133,13 @@ function Detalle({ producto }: { producto: Producto }) {
 }
 
 function BarraCompra({ producto }: { producto: Producto }) {
-  const router = useRouter();
+  const irA = useIrA();
   const { bottom } = useSafeAreaInsets();
   const { lineas } = useCarrito();
   const cantidad = cantidadDe(lineas, producto.id);
 
   if (estaAgotado(producto)) {
-    return <AvisoBarra texto="Agotado por ahora. No se puede agregar al carrito." accion="Ver otros" onAccion={() => router.navigate('/')} />;
+    return <AvisoBarra texto="Agotado por ahora. No se puede agregar al carrito." accion="Ver otros" onAccion={irA.catalogo} />;
   }
   return (
     <View style={[estilos.barra, { paddingBottom: espacio.m + bottom }]}>
@@ -150,7 +151,7 @@ function BarraCompra({ producto }: { producto: Producto }) {
         )}
         <View style={estilos.barraFila}>
           <ControlCantidad producto={producto} titulo="Agregar al carrito" expandir />
-          {cantidad > 0 && <Boton titulo="Ver carrito" onPress={() => router.navigate('/carrito')} style={estilos.expandir} />}
+          {cantidad > 0 && <Boton titulo="Ver carrito" onPress={irA.carrito} style={estilos.expandir} />}
         </View>
       </View>
     </View>
@@ -184,7 +185,6 @@ const estilos = StyleSheet.create({
     backgroundColor: color.superficie,
     borderTopWidth: 1,
     borderTopColor: color.borde,
-    borderRadius: radio.s,
   },
   barraColumna: { width: '100%', maxWidth: ANCHO_MAXIMO, gap: espacio.s },
   barraFila: { flexDirection: 'row', gap: espacio.s },

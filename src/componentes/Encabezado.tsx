@@ -4,19 +4,20 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pluralizar } from '@/dominio/formato';
 import { useCarrito } from '@/estado/CarritoContexto';
+import { useIrA } from '@/navegacion';
 import { ANCHO_MAXIMO, color, espacio, radio } from '@/tema';
 import { BotonIcono } from './BotonIcono';
 import { Texto } from './Texto';
 
 export function BotonCarrito() {
-  const router = useRouter();
+  const irA = useIrA();
   const { piezas } = useCarrito();
   return (
     <View>
       <BotonIcono
         icono="carrito"
         etiqueta={piezas > 0 ? `Ver carrito, ${pluralizar(piezas, 'pieza', 'piezas')}` : 'Ver carrito, vacío'}
-        onPress={() => router.navigate('/carrito')}
+        onPress={irA.carrito}
       />
       {piezas > 0 && (
         <View style={estilos.insignia} pointerEvents="none" aria-hidden>

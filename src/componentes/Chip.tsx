@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Platform, Pressable, StyleSheet } from 'react-native';
 import { color, espacio, radio, tactil } from '@/tema';
 import { Icono, type NombreIcono } from './Icono';
 import { Texto } from './Texto';
@@ -13,6 +13,19 @@ type Props = {
   rol?: 'radio' | 'checkbox' | 'button';
 };
 
+/** React Native Web solo activa con Espacio los botones; casillas y opciones también lo necesitan. */
+const activarConEspacio = (activar: () => void) =>
+  Platform.select({
+    web: {
+      onKeyDown: (evento: { key: string; preventDefault: () => void }) => {
+        if (evento.key !== ' ') return;
+        evento.preventDefault();
+        activar();
+      },
+    } as object,
+    default: {},
+  });
+
 export function Chip({ titulo, onPress, activo = false, cuenta, icono, rol = 'checkbox' }: Props) {
   const tinte = activo ? color.sobreAcento : color.tinta;
   return (
@@ -20,6 +33,7 @@ export function Chip({ titulo, onPress, activo = false, cuenta, icono, rol = 'ch
       role={rol}
       aria-checked={rol === 'button' ? undefined : activo}
       onPress={onPress}
+      {...(rol !== 'button' && activarConEspacio(onPress))}
       style={({ pressed }) => [estilos.chip, tactil, activo && estilos.activo, pressed && estilos.presionado]}
     >
       {icono && <Icono nombre={icono} tamano={18} color={tinte} />}

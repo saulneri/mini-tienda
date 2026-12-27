@@ -1,56 +1,55 @@
-# Welcome to your Expo app 👋
+# Mini Tienda
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Mini app de e-commerce móvil hecha con React Native (Expo 58) y publicada en web.
 
-## Get started
+**App:** https://mini-tienda-saul.pages.dev
 
-1. Install dependencies
+## Qué hace
 
-   ```bash
-   npm install
-   ```
+- **Catálogo** de 247 productos con estados de carga, vacío, error y carga parcial, todos con salida.
+- **Exploración** por texto, capacidad, marca, interfaz, formato y disponibilidad, con orden por precio, costo por TB, velocidad o calificación.
+- **Carrito** persistente que respeta existencias, avisa si algo cambió desde la última visita y permite deshacer.
+- **Links directos** a cada producto, incluido el caso de uno que no existe.
 
-2. Start the app
+Para ver los estados en producción, agrega `?simulate=slow`, `?simulate=empty` o `?simulate=error` a la URL. Solo afecta a la primera carga: «Reintentar» consulta el catálogo real, para poder comprobar también la recuperación.
 
-   ```bash
-   npx expo start
-   ```
+## Arquitectura
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+  app/          Pantallas y rutas (Expo Router)
+  componentes/  Interfaz reutilizable
+  estado/       Contextos de catálogo y carrito, con reductores puros
+  dominio/      Reglas de negocio sin React: lectura de productos, filtros, carrito
+  datos/        API y almacenamiento del dispositivo
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Las dependencias van hacia `dominio/`, que no conoce React ni la red; por eso concentra la mayoría de las pruebas.
 
-### Other setup steps
+## Decisiones
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Decisión | Por qué |
+|---|---|
+| Traer todo el catálogo en 3 peticiones de 100 | Filtrar solo lo ya cargado daría resultados falsos. La primera página se muestra sin esperar al resto. |
+| Filas de altura fija y virtualizadas | La lista conoce cada posición sin medirla: no salta y mantiene pocas filas montadas. |
+| Solo el control de cantidad lee el carrito | Agregar un producto no vuelve a pintar el listado. |
+| Capacidades en 6 rangos | La API trae 16 valores casi iguales (240, 250 y 256 GB). |
+| Costo por TB | Es lo que permite comparar dos SSD de distinta capacidad. |
+| Agotados al final y visibles | Informan sin estorbar la compra. |
+| Un producto agotado conserva su línea en cero | Quien compra ve qué pasó, en lugar de que desaparezca. |
 
-## Learn more
+## Límites conocidos
 
-To learn more about developing your project with Expo, look at the following resources:
+- No hay pago ni cuentas; el carrito termina en el subtotal.
+- Las existencias se consultan al abrir la app, no en tiempo real.
+- Solo se probó en web; el código evita APIs exclusivas del navegador, pero no se generó un APK.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Desarrollo
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npm install
+npm run web        # servidor de desarrollo
+npm test           # pruebas
+npx tsc --noEmit   # tipos
+npx expo export --platform web
+```

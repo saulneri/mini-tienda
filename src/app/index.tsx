@@ -102,10 +102,10 @@ export default function PantallaCatalogo() {
             />
           ))}
         </ScrollView>
-        {fase === 'listo' && total > 0 && (
+        {(fase === 'cargando' || total > 0) && (
           <View style={estilos.resumen}>
             <Texto variante="detalle" aria-live="polite">
-              {pluralizar(visibles.length, 'producto', 'productos')}
+              {fase === 'cargando' ? 'Cargando productos…' : pluralizar(visibles.length, 'producto', 'productos')}
               {cargandoResto && ' · cargando más…'}
             </Texto>
             <Pressable role="button" onPress={() => setHojaAbierta(true)} hitSlop={12}>

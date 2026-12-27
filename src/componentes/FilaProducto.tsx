@@ -30,7 +30,7 @@ export const FilaProducto = memo(function FilaProducto({ producto }: { producto:
   return (
     <View style={estilos.fila}>
       <Link href={{ pathname: '/producto/[id]', params: { id: producto.id } }} asChild>
-        <Pressable style={estilos.enlace} aria-label={`${producto.nombre}, ${formatearPrecio(producto.precio)}`}>
+        <Pressable style={estilos.enlace} aria-label={`${producto.nombre}, ${resumenTecnico(producto)}, ${formatearPrecio(producto.precio)}${agotado ? ', agotado' : ''}`}>
           <FotoProducto uri={producto.imagen} tamano={96} atenuada={agotado} />
           <View style={estilos.datos}>
             <Texto variante="fuerte" numberOfLines={2}>{producto.nombre}</Texto>

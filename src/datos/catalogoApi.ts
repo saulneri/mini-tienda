@@ -49,6 +49,8 @@ export async function obtenerPagina(
     return leerPagina(await respuesta.json());
   } catch (error) {
     if (error instanceof ErrorCatalogo) throw error;
+    // Un 200 que no es JSON (portal cautivo, CDN) no significa que falte internet.
+    if (error instanceof SyntaxError) throw new ErrorCatalogo('servidor', error.message);
     throw new ErrorCatalogo('conexion', error instanceof Error ? error.message : 'Fallo de red');
   } finally {
     clearTimeout(temporizador);
