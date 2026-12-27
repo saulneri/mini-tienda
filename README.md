@@ -9,6 +9,7 @@ Mini app de e-commerce móvil hecha con React Native (Expo 58) y publicada en we
 - **Catálogo** de 247 productos con estados de carga, vacío, error y carga parcial, todos con salida.
 - **Exploración** por texto, capacidad, marca, interfaz, formato y disponibilidad, con orden por precio, costo por TB, velocidad o calificación.
 - **Ayuda para decidir:** alternativas con su ventaja concreta («$300 menos», «2 TB por $600 más») y distinciones por capacidad, calculadas solo con datos reales.
+- **Haz equipo:** un SSD rápido para el sistema y uno amplio para archivos, que se agregan con un toque. No dice «otros compraron» porque la API no trae ventas.
 - **Carrito** persistente que respeta existencias, avisa si algo cambió desde la última visita y permite deshacer.
 - **Links directos** a cada producto, incluido el caso de uno que no existe.
 
