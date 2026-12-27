@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent } from '@testing-library/react-native';
+import { act, fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { crearItem, instalarApi } from './apiFalsa';
 
 const CLAVE = 'mini-tienda/carrito/v1';
+/** Deja pasar el margen que protege contra dobles toques. */
+const esperarToque = () => act(async () => jest.advanceTimersByTime(400));
 const abrir = (initialUrl: string) => renderRouter('src/app', { initialUrl });
 const lineaGuardada = (id: string, precio: number, existencias: number, cantidad: number) => ({
   producto: { id, nombre: `Guardado ${id}`, marca: 'M', precio, existencias, imagen: null },
@@ -78,12 +80,26 @@ describe('inventario y carrito', () => {
     instalarApi([crearItem(1, { stock: 2 })]);
     await abrir('/producto/p1');
     await fireEvent.press(await screen.findByLabelText('Agregar Marca1 Modelo1 al carrito'));
+    await esperarToque();
     await fireEvent.press(screen.getByLabelText('Agregar otra pieza de Marca1 Modelo1'));
     await fireEvent.press(screen.getByLabelText('No hay más existencias de Marca1 Modelo1'));
     expect(screen.getByLabelText('2 en el carrito')).toBeTruthy();
     const [clave, valor] = jest.mocked(AsyncStorage.setItem).mock.lastCall!;
     expect(clave).toBe(CLAVE);
     expect(JSON.parse(valor)[0].cantidad).toBe(2);
+  });
+
+  it('[INV-03] el segundo toque de un doble toque no alcanza al control que aparece', async () => {
+    instalarApi([crearItem(1, { stock: 5 })]);
+    await abrir('/producto/p1');
+    await fireEvent.press(await screen.findByLabelText('Agregar Marca1 Modelo1 al carrito'));
+    await fireEvent.press(screen.getByLabelText('Quitar Marca1 Modelo1 del carrito'));
+    await fireEvent.press(screen.getByLabelText('Ver carrito'));
+    expect(screen).toHavePathname('/producto/p1');
+    expect(screen.getByLabelText('1 en el carrito')).toBeTruthy();
+    await esperarToque();
+    await fireEvent.press(screen.getByLabelText('Ver carrito'));
+    expect(screen).toHavePathname('/carrito');
   });
 
   it('[INV-03] insistir con una sola pieza deja exactamente una', async () => {
@@ -100,6 +116,7 @@ describe('inventario y carrito', () => {
     await AsyncStorage.setItem(CLAVE, JSON.stringify([lineaGuardada('p1', 899.9, 3, 2), lineaGuardada('p2', 249.5, 2, 1)]));
     await abrir('/carrito');
     expect(await screen.findByText('$2,049.30')).toBeTruthy();
+    await esperarToque();
     await fireEvent.press(await screen.findByLabelText('Agregar otra pieza de Marca2 Modelo2'));
     expect(screen.getByText('$2,298.80')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Quitar una pieza de Marca1 Modelo1'));

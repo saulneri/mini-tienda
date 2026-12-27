@@ -15,8 +15,9 @@ import { FotoProducto } from '@/componentes/FotoProducto';
 import { Mensaje } from '@/componentes/Mensaje';
 import { Texto } from '@/componentes/Texto';
 import { TituloPagina } from '@/componentes/TituloPagina';
+import { useIgnorarDobleToque } from '@/componentes/useIgnorarDobleToque';
 import { cantidadDe } from '@/dominio/carrito';
-import { formatearPrecio, pluralizar } from '@/dominio/formato';
+import { formatearEntero, formatearPrecio } from '@/dominio/formato';
 import { estaAgotado, precioPorTB, type Producto } from '@/dominio/producto';
 import { useCarrito } from '@/estado/CarritoContexto';
 import { useCatalogo } from '@/estado/CatalogoContexto';
@@ -146,16 +147,24 @@ function BarraCompra({ producto }: { producto: Producto }) {
       <View style={estilos.barraColumna}>
         {cantidad >= producto.existencias && (
           <Texto variante="detalle" role="status">
-            Ya tienes en el carrito {pluralizar(producto.existencias, 'la única pieza disponible', 'piezas, todas las disponibles')}.
+            {producto.existencias === 1
+              ? 'Ya tienes la única pieza disponible.'
+              : `Ya tienes las ${formatearEntero(producto.existencias)} piezas disponibles.`}
           </Texto>
         )}
         <View style={estilos.barraFila}>
           <ControlCantidad producto={producto} titulo="Agregar al carrito" expandir />
-          {cantidad > 0 && <Boton titulo="Ver carrito" onPress={irA.carrito} style={estilos.expandir} />}
+          {cantidad > 0 && <BotonVerCarrito />}
         </View>
       </View>
     </View>
   );
+}
+
+function BotonVerCarrito() {
+  const irA = useIrA();
+  const protegido = useIgnorarDobleToque();
+  return <Boton titulo="Ver carrito" onPress={protegido(irA.carrito)} style={estilos.expandir} />;
 }
 
 const estilos = StyleSheet.create({

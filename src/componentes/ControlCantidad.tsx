@@ -6,6 +6,7 @@ import { color, radio } from '@/tema';
 import { Boton } from './Boton';
 import { BotonIcono } from './BotonIcono';
 import { Texto } from './Texto';
+import { useIgnorarDobleToque } from './useIgnorarDobleToque';
 
 type Props = { producto: ProductoEnCarrito; titulo?: string; expandir?: boolean };
 
@@ -16,25 +17,31 @@ type Props = { producto: ProductoEnCarrito; titulo?: string; expandir?: boolean 
 export function ControlCantidad({ producto, titulo = 'Agregar', expandir = false }: Props) {
   const { lineas, fijar } = useCarrito();
   const cantidad = cantidadDe(lineas, producto.id);
-  const { nombre, existencias } = producto;
 
-  if (cantidad === 0) {
-    return (
-      <Boton
-        titulo={titulo}
-        etiqueta={`Agregar ${nombre} al carrito`}
-        icono="mas"
-        onPress={() => fijar(producto, 1)}
-        style={expandir && estilos.expandir}
-      />
-    );
-  }
+  if (cantidad > 0) return <Contador producto={producto} cantidad={cantidad} expandir={expandir} />;
+  return (
+    <Boton
+      titulo={titulo}
+      etiqueta={`Agregar ${producto.nombre} al carrito`}
+      icono="mas"
+      onPress={() => fijar(producto, 1)}
+      style={expandir && estilos.expandir}
+    />
+  );
+}
+
+type PropsContador = { producto: ProductoEnCarrito; cantidad: number; expandir: boolean };
+
+function Contador({ producto, cantidad, expandir }: PropsContador) {
+  const { fijar } = useCarrito();
+  const protegido = useIgnorarDobleToque();
+  const { nombre, existencias } = producto;
   return (
     <View style={[estilos.control, expandir && estilos.expandir]}>
       <BotonIcono
         icono={cantidad === 1 ? 'quitar' : 'menos'}
         etiqueta={cantidad === 1 ? `Quitar ${nombre} del carrito` : `Quitar una pieza de ${nombre}`}
-        onPress={() => fijar(producto, cantidad - 1)}
+        onPress={protegido(() => fijar(producto, cantidad - 1))}
         tinte={color.acento}
       />
       <Texto variante="fuerte" style={estilos.cantidad} aria-live="polite" aria-label={`${cantidad} en el carrito`}>
@@ -43,7 +50,7 @@ export function ControlCantidad({ producto, titulo = 'Agregar', expandir = false
       <BotonIcono
         icono="mas"
         etiqueta={cantidad >= existencias ? `No hay más existencias de ${nombre}` : `Agregar otra pieza de ${nombre}`}
-        onPress={() => fijar(producto, cantidad + 1)}
+        onPress={protegido(() => fijar(producto, cantidad + 1))}
         deshabilitado={cantidad >= existencias}
         tinte={color.acento}
       />
