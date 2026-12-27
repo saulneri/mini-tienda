@@ -24,6 +24,34 @@ src/
   datos/        API y almacenamiento del dispositivo
 ```
 
+```mermaid
+flowchart TB
+  subgraph RN["Esta app · React Native"]
+    A["app/ y componentes/<br/>pantallas"] -->|acción| B["estado/<br/>contexto + reductor"]
+    B -->|estado| A
+    B --> C["dominio/<br/>funciones puras"]
+    B --> D["datos/catalogoApi"]
+    B --> E["datos/carritoAlmacen"]
+    D --> F(("API del catálogo"))
+    E --> G[("Almacenamiento del dispositivo")]
+  end
+  subgraph AN["Equivalente · Android con MVI"]
+    A2["Pantallas Compose + NavHost"] -->|intent| B2["ViewModel compartido<br/>+ reducer"]
+    B2 -->|StateFlow| A2
+    B2 --> C2["Casos de uso y modelos"]
+    B2 --> D2["Retrofit + mapper"]
+    B2 --> E2["DataStore"]
+  end
+```
+
+| Aquí | En Android |
+|---|---|
+| `FlatList` con altura fija | `LazyColumn` con `key` |
+| `useReducer` + contexto | `ViewModel` + `StateFlow` |
+| `useDeferredValue` en la búsqueda | `debounce` sobre un `Flow` (mismo fin, otro mecanismo) |
+| Expo Router (`producto/[id]`) | Navigation Compose con deep links |
+| `leerProducto` | Mapper de DTO a dominio |
+
 Las dependencias van hacia `dominio/`, que no conoce React ni la red; por eso concentra la mayoría de las pruebas.
 
 ## Decisiones
@@ -37,6 +65,10 @@ Las dependencias van hacia `dominio/`, que no conoce React ni la red; por eso co
 | Costo por TB | Es lo que permite comparar dos SSD de distinta capacidad. |
 | Agotados al final y visibles | Informan sin estorbar la compra. |
 | Un producto agotado conserva su línea en cero | Quien compra ve qué pasó, en lugar de que desaparezca. |
+
+## Pruebas
+
+`npm test` ejecuta pruebas unitarias del dominio y de integración, que montan la app real con su router contra una API falsa. Los identificadores entre corchetes (`[PAG-04]`, `[INV-03]`…) remiten a la [matriz de pruebas](docs/matriz-de-pruebas.md), escrita por Codex a partir del enunciado, sin ver el código.
 
 ## Límites conocidos
 
